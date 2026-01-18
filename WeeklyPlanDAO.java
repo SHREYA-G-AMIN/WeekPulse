@@ -1,0 +1,60 @@
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class WeeklyPlanDAO {
+
+    // Create weekly plan
+    public boolean createWeeklyPlan(WeeklyPlan plan) {
+
+        String sql = "INSERT INTO weekly_plans (user_id, week_start, week_end, total_hours) VALUES (?, ?, ?, ?)";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, plan.getUserId());
+            ps.setString(2, plan.getWeekStart().toString());
+            ps.setString(3, plan.getWeekEnd().toString());
+            ps.setInt(4, plan.getTotalHours());
+
+            return ps.executeUpdate() > 0;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // Fetch all plans for a user
+    public List<WeeklyPlan> getPlansByUser(int userId) {
+
+        List<WeeklyPlan> plans = new ArrayList<>();
+        String sql = "SELECT * FROM weekly_plans WHERE user_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                plans.add(
+                    new WeeklyPlan(
+                        rs.getInt("plan_id"),
+                        rs.getInt("user_id"),
+                        LocalDate.parse(rs.getString("week_start")),
+                        LocalDate.parse(rs.getString("week_end")),
+                        rs.getInt("total_hours")
+                    )
+                );
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return plans;
+    }
+}

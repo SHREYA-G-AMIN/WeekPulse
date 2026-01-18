@@ -7,7 +7,7 @@ public class TestConnection {
         if (conn != null) {
             System.out.println("✅ Connection successful!");
         } else {
-            System.out.println(" Connection failed!");
+            System.out.println("Connection failed!");
         }
     }
 }
