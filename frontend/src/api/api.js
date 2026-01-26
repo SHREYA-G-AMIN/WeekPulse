@@ -13,8 +13,13 @@ export const api = axios.create({
 export const loginUser = (email, password) =>
   api.post('/user/login', { email:email, passwordHash:password });
 
-export const signupUser = (name, email, password) =>
-  api.post('/user/signup', { name, email, password });
+export const signupUser = (userData) => {
+  return axios.post("http://localhost:7070/user", userData, {
+    headers: {
+      "Content-Type": "application/json"
+    }
+  });
+};
 
 // Weekly Plan APIs
 export const createWeeklyPlan = (plan) =>

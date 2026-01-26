@@ -1,27 +1,33 @@
 package dao;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+
 import model.Subtopic;
-import model.Subject;
 
 public class SubtopicDAO {
 
     public boolean addSubtopic(int subjectId, Subtopic subtopic) {
-        String sql = "INSERT INTO subtopics(subject_id, name, completed) VALUES (?, ?, false)";
+    String sql = "INSERT INTO subtopics(subject_id, name, estimated_hours, completed) VALUES (?, ?, ?, ?)";
 
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setInt(1, subjectId);
-            ps.setString(2, subtopic.getName());
-            return ps.executeUpdate() > 0;
+        ps.setInt(1, subjectId);
+        ps.setString(2, subtopic.getName());
+        ps.setInt(3, subtopic.getEstimatedHours());   // NEW
+        ps.setBoolean(4, subtopic.isCompleted());
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
+        return ps.executeUpdate() > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        return false;
     }
+}
+
 public boolean updateSubtopicStatus(int id, boolean completed) {
         String sql = "UPDATE subtopics SET completed=? WHERE subtopic_id=?";
 
@@ -52,6 +58,7 @@ public boolean updateSubtopicStatus(int id, boolean completed) {
                     rs.getInt("subtopic_id"),
                     rs.getInt("subject_id"),
                     rs.getString("name"),
+                     rs.getInt("estimated_hours"),
                     rs.getBoolean("completed")
                 ));
             }

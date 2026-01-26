@@ -1,6 +1,7 @@
 package model;
 import dao.SubjectDAO;
 import dao.SubtopicDAO;
+
 public class SubjectTest {
 
     public static void main(String[] args) {
@@ -14,15 +15,14 @@ public class SubjectTest {
         boolean subjectAdded = subjectDAO.addSubject(subject);
         System.out.println("Subject added: " + subjectAdded);
 
-        int subjectId = 1; // fetched manually for now
+        int subjectId = 1; // temporary (later fetch from DB)
 
-        Subtopic s1 = new Subtopic(subjectId, "Arrays", 3);
-        Subtopic s2 = new Subtopic(subjectId, "Linked List", 3);
+        Subtopic s1 = new Subtopic(subjectId, "Arrays", 3, false);
+        Subtopic s2 = new Subtopic(subjectId, "Linked List", 3, false);
 
-        subtopicDAO.addSubtopic(s1);
-        subtopicDAO.addSubtopic(s2);
+        subtopicDAO.addSubtopic(subjectId, s1);
+        subtopicDAO.addSubtopic(subjectId, s2);
 
         System.out.println("Subtopics added");
     }
 }
-

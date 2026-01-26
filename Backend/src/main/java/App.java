@@ -5,23 +5,21 @@ import dao.WeeklyPlanDAO;
 import io.javalin.Javalin;
 import model.Subject;
 import model.User;
-import model.WeeklyPlan;
+import model.WeeklyPlan;   // ✅ REQUIRED
 
 public class App {
 
     public static void main(String[] args) {
 
         Javalin app = Javalin.create(config -> {
-            config.plugins.enableCors(cors -> {
-                cors.add(it -> it.anyHost());
-            });
+            config.plugins.enableCors(cors -> cors.add(it -> it.anyHost()));
         }).start(7070);
+
         new SubtopicController(app);
 
         UserDAO userDAO = new UserDAO();
         WeeklyPlanDAO weeklyPlanDAO = new WeeklyPlanDAO();
-SubjectDAO subjectDAO = new SubjectDAO();
-
+        SubjectDAO subjectDAO = new SubjectDAO();
 
         app.get("/", ctx -> ctx.result("WeekPulse backend is alive 🚀"));
 
@@ -47,8 +45,8 @@ SubjectDAO subjectDAO = new SubjectDAO();
         // Create weekly plan
         app.post("/weekly-plan", ctx -> {
             WeeklyPlan plan = ctx.bodyAsClass(WeeklyPlan.class);
-            boolean created = weeklyPlanDAO.createWeeklyPlan(plan);
-            ctx.json(created);
+            weeklyPlanDAO.createWeeklyPlan(plan);
+            ctx.status(201);
         });
 
         // Get weekly plans
@@ -56,24 +54,17 @@ SubjectDAO subjectDAO = new SubjectDAO();
             int userId = Integer.parseInt(ctx.pathParam("userId"));
             ctx.json(weeklyPlanDAO.getPlansByUser(userId));
         });
+
         // Add subject
-app.post("/subject", ctx -> {
-    Subject subject = ctx.bodyAsClass(Subject.class);
-    boolean created = subjectDAO.addSubject(subject);
-    ctx.json(created);
-});
-app.get("/subject/{planId}", ctx -> {
-    int planId = Integer.parseInt(ctx.pathParam("planId"));
-    ctx.json(subjectDAO.getSubjectsWithProgress(planId));
-});
+        app.post("/subject", ctx -> {
+            Subject subject = ctx.bodyAsClass(Subject.class);
+            ctx.json(subjectDAO.addSubject(subject));
+        });
 
-
-
-// Get subjects by plan
-app.get("/subject/{planId}", ctx -> {
-    int planId = Integer.parseInt(ctx.pathParam("planId"));
-    ctx.json(subjectDAO.getSubjectsByPlanId(planId));
-});
-
+        app.get("/subject/{planId}", ctx -> {
+            int planId = Integer.parseInt(ctx.pathParam("planId"));
+            ctx.json(subjectDAO.getSubjectsWithProgress(planId));
+        });
     }
 }
+

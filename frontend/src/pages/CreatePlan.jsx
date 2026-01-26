@@ -10,17 +10,47 @@ const CreatePlan = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await createWeeklyPlan(startDate, endDate, totalHours, 1); // userId =1 for now
-    navigate("/dashboard");
+
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    const planData = {
+      userId: user.userId,
+      weekStart: startDate,
+  weekEnd: endDate,
+  totalHours: parseInt(totalHours)
+    };
+
+    try {
+      await createWeeklyPlan(planData);
+      alert("Plan created successfully");
+      navigate("/dashboard");
+    } catch (err) {
+      console.error(err);
+      alert("Error creating plan");
+    }
   };
 
   return (
     <div>
       <h2>Create Weekly Plan</h2>
 
-      <input type="date" value={startDate} onChange={e=>setStartDate(e.target.value)} />
-      <input type="date" value={endDate} onChange={e=>setEndDate(e.target.value)} />
-      <input placeholder="Total Hours" value={totalHours} onChange={e=>setTotalHours(e.target.value)} />
+      <input
+        type="date"
+        value={startDate}
+        onChange={(e) => setStartDate(e.target.value)}
+      />
+
+      <input
+        type="date"
+        value={endDate}
+        onChange={(e) => setEndDate(e.target.value)}
+      />
+
+      <input
+        placeholder="Total Hours"
+        value={totalHours}
+        onChange={(e) => setTotalHours(e.target.value)}
+      />
 
       <button onClick={handleSubmit}>Create Plan</button>
     </div>
@@ -28,3 +58,4 @@ const CreatePlan = () => {
 };
 
 export default CreatePlan;
+

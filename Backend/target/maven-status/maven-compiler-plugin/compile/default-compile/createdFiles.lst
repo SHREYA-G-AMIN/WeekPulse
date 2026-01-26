@@ -19,6 +19,7 @@ model\User.class
 dao\SubtopicDAO.class
 model\UserTest.class
 service\StreakService.class
+controller\SubtopicController.class
 model\Streak.class
 config\TestConnection.class
 dao\DBConnection.class
