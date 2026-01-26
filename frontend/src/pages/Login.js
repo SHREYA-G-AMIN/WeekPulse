@@ -9,16 +9,21 @@ const Login = () => {
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await loginUser(email, password);
-      console.log(res.data);
-      navigate("/dashboard");
-    } catch (err) {
-      console.error("Login failed", err);
-      alert("Invalid credentials");
-    }
-  };
+  e.preventDefault();
+  try {
+    const res = await loginUser(email, password);
+    console.log(res.data);
+
+    // ✅ Save user in localStorage
+    localStorage.setItem("user", JSON.stringify(res.data));
+
+    navigate("/dashboard");
+  } catch (err) {
+    console.error("Login failed", err);
+    alert("Invalid credentials");
+  }
+};
+
 
   return (
     <div>

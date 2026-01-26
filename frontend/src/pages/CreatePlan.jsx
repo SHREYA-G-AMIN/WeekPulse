@@ -8,27 +8,36 @@ const CreatePlan = () => {
   const [totalHours, setTotalHours] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    const user = JSON.parse(localStorage.getItem("user"));
+  const storedUser = localStorage.getItem("user");
 
-    const planData = {
-      userId: user.userId,
-      weekStart: startDate,
-  weekEnd: endDate,
-  totalHours: parseInt(totalHours)
-    };
+  if (!storedUser) {
+    alert("Please login again.");
+    navigate("/login");
+    return;
+  }
 
-    try {
-      await createWeeklyPlan(planData);
-      alert("Plan created successfully");
-      navigate("/dashboard");
-    } catch (err) {
-      console.error(err);
-      alert("Error creating plan");
-    }
+  const user = JSON.parse(storedUser);
+
+  const planData = {
+    userId: user.user_id,   // ✅ correct field
+    weekStart: startDate,
+    weekEnd: endDate,
+    totalHours: parseInt(totalHours)
   };
+
+  try {
+    await createWeeklyPlan(planData);
+    alert("Plan created successfully");
+    navigate("/dashboard");
+  } catch (err) {
+    console.error(err);
+    alert("Error creating plan");
+  }
+};
+
 
   return (
     <div>

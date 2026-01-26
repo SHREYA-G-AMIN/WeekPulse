@@ -6,25 +6,26 @@ import model.Subtopic;
 
 public class SubtopicController {
 
-    private SubtopicDAO subtopicDAO = new SubtopicDAO();
+    SubtopicDAO dao = new SubtopicDAO();
 
     public SubtopicController(Javalin app) {
 
-        app.get("/subtopic/{subjectId}", ctx -> {
-            int subjectId = Integer.parseInt(ctx.pathParam("subjectId"));
-            ctx.json(subtopicDAO.getSubtopicsBySubjectId(subjectId));
+        app.post("/subtopic", ctx -> {
+            Subtopic s = ctx.bodyAsClass(Subtopic.class);
+            dao.addSubtopic(s);
+            ctx.status(201);
         });
 
-        app.post("/subtopic/{subjectId}", ctx -> {
+        app.get("/subtopic/{subjectId}", ctx -> {
             int subjectId = Integer.parseInt(ctx.pathParam("subjectId"));
-            Subtopic subtopic = ctx.bodyAsClass(Subtopic.class);
-            ctx.json(subtopicDAO.addSubtopic(subjectId, subtopic));
+            ctx.json(dao.getSubtopicsBySubjectId(subjectId));
         });
 
         app.put("/subtopic/complete/{id}", ctx -> {
             int id = Integer.parseInt(ctx.pathParam("id"));
             boolean completed = Boolean.parseBoolean(ctx.queryParam("completed"));
-            ctx.json(subtopicDAO.updateSubtopicStatus(id, completed));
+            dao.updateCompleted(id, completed);
+            ctx.status(200);
         });
     }
 }

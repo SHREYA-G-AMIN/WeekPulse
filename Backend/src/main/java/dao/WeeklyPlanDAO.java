@@ -1,4 +1,5 @@
 package dao;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -22,7 +23,6 @@ public class WeeklyPlanDAO {
             ps.setString(2, plan.getWeekStart().toString());
             ps.setString(3, plan.getWeekEnd().toString());
             ps.setInt(4, plan.getTotalHours());
-           
 
             return ps.executeUpdate() > 0;
 

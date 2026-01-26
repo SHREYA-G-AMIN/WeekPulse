@@ -1,61 +1,85 @@
-import axios from 'axios';
+import axios from "axios";
 
-const BASE_URL = 'http://localhost:7070';
+const BASE_URL = "http://localhost:7070";
 
 export const api = axios.create({
   baseURL: BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
-// User APIs
-export const loginUser = (email, password) =>
-  api.post('/user/login', { email:email, passwordHash:password });
 
+// ================= USER APIs =================
+
+// Signup
 export const signupUser = (userData) => {
-  return axios.post("http://localhost:7070/user", userData, {
-    headers: {
-      "Content-Type": "application/json"
-    }
+  return api.post("/user/signup", userData);
+};
+
+// Login
+export const loginUser = (email, password) => {
+  return api.post("/user/login", {
+    email: email,
+    passwordHash: password,
   });
 };
 
-// Weekly Plan APIs
-export const createWeeklyPlan = (plan) =>
-  api.post('/weekly-plan', plan);
 
-export const getWeeklyPlans = (userId) =>
-  api.get(`/weekly-plan/${userId}`);
+// ================= WEEKLY PLAN APIs =================
 
-// Subjects
-export const getSubjectsByPlanId = (planId) =>
-  api.get(`/subject/plan/${planId}`);
-
-export const addSubject = (planId, name, totalHours) => {
-  return axios.post("http://localhost:7070/subject", {
-    planId,
-    name,
-    totalHours
-  });
+// Create weekly plan
+export const createWeeklyPlan = (plan) => {
+  return api.post("/weekly-plan", plan);
 };
 
-export const getSubtopicsBySubjectId = (subjectId) =>
-  api.get(`/subtopic/${subjectId}`);
-
-export const addSubtopic = (subjectId, name, estimatedHours) =>
-  api.post('/subtopic', { subjectId, name, estimatedHours });
-
+// Get weekly plans by userId
+export const getWeeklyPlans = (userId) => {
+  return api.get(`/weekly-plan/${userId}`);
+};
 
 
+// ================= SUBJECT APIs =================
 
-// Tasks
-export const completeTask = (taskId, userId) =>
-  api.put(`/task/complete/${taskId}`, null, { params: { userId } });
+// Add subject
+export const addSubject = (subject) => {
+  return api.post("/subject", subject);
+};
 
-// Streaks
-export const updateStreak = (userId) =>
-  api.post(`/streak/${userId}`);
+// Get subjects by planId
+export const getSubjectsByPlanId = (planId) => {
+  return api.get(`/subject/${planId}`);
+};
 
-export const completeSubtopic = (subtopicId, completed) =>
-  api.put(`/subtopic/complete/${subtopicId}?completed=${completed}`, null, { params: { completed } });
+
+// ================= SUBTOPIC APIs =================
+
+// Add subtopic
+export const addSubtopic = (subtopic) => {
+  return api.post("/subtopic", subtopic);
+};
+
+// Get subtopics by subjectId
+export const getSubtopicsBySubjectId = (subjectId) => {
+  return api.get(`/subtopic/${subjectId}`);
+};
+
+// Complete subtopic
+export const completeSubtopic = (subtopicId, completed) => {
+  return api.put(`/subtopic/complete/${subtopicId}?completed=${completed}`);
+};
+
+
+
+// ================= TASK APIs (optional later) =================
+
+export const completeTask = (taskId, userId) => {
+  return api.put(`/task/complete/${taskId}?userId=${userId}`);
+};
+
+
+// ================= STREAK APIs (optional later) =================
+
+export const updateStreak = (userId) => {
+  return api.post(`/streak/${userId}`);
+};

@@ -20,8 +20,8 @@ public class SubjectTest {
         Subtopic s1 = new Subtopic(subjectId, "Arrays", 3, false);
         Subtopic s2 = new Subtopic(subjectId, "Linked List", 3, false);
 
-        subtopicDAO.addSubtopic(subjectId, s1);
-        subtopicDAO.addSubtopic(subjectId, s2);
+        subtopicDAO.addSubtopic(s1);
+        subtopicDAO.addSubtopic(s2);
 
         System.out.println("Subtopics added");
     }

@@ -6,10 +6,15 @@ const Tasks = () => {
   const { subjectId } = useParams();
   const [subtopics, setSubtopics] = useState([]);
   const [name, setName] = useState("");
+  const [hours, setHours] = useState("");
 
   const fetchSubtopics = async () => {
-    const res = await getSubtopicsBySubjectId(subjectId);
-    setSubtopics(res.data);
+    try {
+      const res = await getSubtopicsBySubjectId(subjectId);
+      setSubtopics(res.data);
+    } catch (err) {
+      console.error("Error fetching subtopics", err);
+    }
   };
 
   useEffect(() => {
@@ -18,39 +23,68 @@ const Tasks = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await addSubtopic(subjectId, name);
-    setName("");
-    fetchSubtopics();
+
+    const data = {
+      subjectId: parseInt(subjectId),
+      name: name,
+      estimatedHours: parseInt(hours),
+      completed: false
+    };
+
+    try {
+      await addSubtopic(data);
+      setName("");
+      setHours("");
+      fetchSubtopics();
+    } catch (err) {
+      console.error("Error adding subtopic", err);
+    }
   };
 
   const toggleComplete = async (id, completed) => {
-    await completeSubtopic(id, !completed);
-    fetchSubtopics();
+    try {
+      await completeSubtopic(id, !completed);
+      fetchSubtopics();
+    } catch (err) {
+      console.error("Error updating status", err);
+    }
   };
 
   return (
-    <div>
-      <h2>Tasks</h2>
+    <div style={{ padding: "20px" }}>
+      <h2>Subtopics / Tasks</h2>
 
       <form onSubmit={handleSubmit}>
         <input
+          placeholder="Subtopic name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="New task"
+          required
         />
-        <button>Add</button>
+
+        <input
+          type="number"
+          placeholder="Estimated hours"
+          value={hours}
+          onChange={(e) => setHours(e.target.value)}
+          required
+        />
+
+        <button>Add Task</button>
       </form>
 
       <hr />
 
-      {subtopics.map(task => (
+      {subtopics.length === 0 && <p>No tasks yet</p>}
+
+      {subtopics.map((task) => (
         <div key={task.subtopicId}>
           <input
             type="checkbox"
             checked={task.completed}
             onChange={() => toggleComplete(task.subtopicId, task.completed)}
           />
-          {task.name}
+          {task.name} ({task.estimatedHours} hrs)
         </div>
       ))}
     </div>
@@ -58,3 +92,4 @@ const Tasks = () => {
 };
 
 export default Tasks;
+

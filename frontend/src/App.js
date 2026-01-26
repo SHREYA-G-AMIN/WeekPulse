@@ -22,6 +22,8 @@ function App() {
         <Route path="/tasks/:userId" element={<Tasks/>}/>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/tasks/:subjectId" element={<Tasks />} />
+
 
       </Routes>
     </Router>

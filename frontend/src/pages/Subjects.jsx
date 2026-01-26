@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { getSubjectsByPlanId, addSubject } from "../api/api";
+import { Link} from "react-router-dom";
 
 const Subjects = () => {
   const { planId } = useParams();
@@ -9,12 +10,8 @@ const Subjects = () => {
   const [totalHours, setTotalHours] = useState("");
 
   const fetchSubjects = async () => {
-    try {
-      const res = await getSubjectsByPlanId(planId);
-      setSubjects(res.data);
-    } catch (err) {
-      console.error("Error fetching subjects", err);
-    }
+    const res = await getSubjectsByPlanId(planId);
+    setSubjects(res.data);
   };
 
   useEffect(() => {
@@ -23,7 +20,14 @@ const Subjects = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await addSubject(planId, name, totalHours);
+
+    const subjectData = {
+      planId: parseInt(planId),
+      name,
+      totalHours: parseInt(totalHours)
+    };
+
+    await addSubject(subjectData);
     setName("");
     setTotalHours("");
     fetchSubjects();
@@ -31,7 +35,7 @@ const Subjects = () => {
 
   return (
     <div>
-      <h2>Subjects</h2>
+      <h2>Subjects for Plan {planId}</h2>
 
       <form onSubmit={handleSubmit}>
         <input
@@ -39,65 +43,30 @@ const Subjects = () => {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
+
         <input
           placeholder="Total hours"
-          type="number"
           value={totalHours}
           onChange={(e) => setTotalHours(e.target.value)}
         />
-        <button type="submit">Add Subject</button>
+
+        <button>Add Subject</button>
       </form>
 
       <hr />
-
-     {subjects.map((subject) => {
-  const percent =
-    subject.totalTasks === 0
-      ? 0
-      : Math.round((subject.completedTasks / subject.totalTasks) * 100);
-
-  return (
-    <div
-      key={subject.subjectId}
-      style={{
-        border: "1px solid #ccc",
-        padding: "10px",
-        margin: "10px",
-        borderRadius: "8px",
-      }}
-    >
-      <Link to={`/tasks/${subject.subjectId}`}>
-        <h3>{subject.name}</h3>
-      </Link>
-
-      <p>Total Hours: {subject.totalHours}</p>
-      <p>
-        Progress: {subject.completedTasks} / {subject.totalTasks} ({percent}%)
-      </p>
-
-      <div
-        style={{
-          width: "100%",
-          background: "#eee",
-          height: "15px",
-          borderRadius: "6px",
-        }}
-      >
-        <div
-          style={{
-            width: `${percent}%`,
-            background: "green",
-            height: "100%",
-            borderRadius: "6px",
-          }}
-        ></div>
-      </div>
-    </div>
-  );
-})}
-
+{subjects.map((s) => (
+        <div key={s.subjectId} style={{ border: "1px solid gray", margin: "10px", padding: "10px" }}>
+          <p><b>{s.name}</b></p>
+          <p>Total Hours: {s.totalHours}</p>
+          <button><Link to={`/tasks/${s.subjectId}`}>
+      {`View Tasks for ${s.name}`}
+    </Link></button>
+        </div>
+      ))}
+     
     </div>
   );
 };
 
 export default Subjects;
+

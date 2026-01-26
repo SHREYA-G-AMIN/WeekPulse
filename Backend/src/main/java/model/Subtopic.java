@@ -6,9 +6,10 @@ public class Subtopic {
     private int subjectId;
     private String name;
     private int estimatedHours;
-    private boolean completed;   // ✅ missing field
+    private boolean completed;   // ✅ MISSING FIELD
 
-    // constructor for INSERT (no subtopicId yet)
+    public Subtopic() {} // for Jackson
+
     public Subtopic(int subjectId, String name, int estimatedHours, boolean completed) {
         this.subjectId = subjectId;
         this.name = name;
@@ -16,7 +17,6 @@ public class Subtopic {
         this.completed = completed;
     }
 
-    // constructor for FETCH from DB
     public Subtopic(int subtopicId, int subjectId, String name, int estimatedHours, boolean completed) {
         this.subtopicId = subtopicId;
         this.subjectId = subjectId;
@@ -25,27 +25,18 @@ public class Subtopic {
         this.completed = completed;
     }
 
-    public int getSubtopicId() {
-        return subtopicId;
-    }
+    public int getSubtopicId() { return subtopicId; }
+    public void setSubtopicId(int subtopicId) { this.subtopicId = subtopicId; }
 
-    public int getSubjectId() {
-        return subjectId;
-    }
+    public int getSubjectId() { return subjectId; }
+    public void setSubjectId(int subjectId) { this.subjectId = subjectId; }
 
-    public String getName() {
-        return name;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public int getEstimatedHours() {
-        return estimatedHours;
-    }
+    public int getEstimatedHours() { return estimatedHours; }
+    public void setEstimatedHours(int estimatedHours) { this.estimatedHours = estimatedHours; }
 
-    public boolean isCompleted() {   // ✅ needed by DAO
-        return completed;
-    }
-
-    public void setCompleted(boolean completed) {
-        this.completed = completed;
-    }
+    public boolean isCompleted() { return completed; }
+    public void setCompleted(boolean completed) { this.completed = completed; }
 }
