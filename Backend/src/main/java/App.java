@@ -1,3 +1,4 @@
+import controller.SubtopicController;
 import dao.SubjectDAO;
 import dao.UserDAO;
 import dao.WeeklyPlanDAO;
@@ -15,10 +16,12 @@ public class App {
                 cors.add(it -> it.anyHost());
             });
         }).start(7070);
+        new SubtopicController(app);
 
         UserDAO userDAO = new UserDAO();
         WeeklyPlanDAO weeklyPlanDAO = new WeeklyPlanDAO();
 SubjectDAO subjectDAO = new SubjectDAO();
+
 
         app.get("/", ctx -> ctx.result("WeekPulse backend is alive 🚀"));
 
@@ -59,10 +62,11 @@ app.post("/subject", ctx -> {
     boolean created = subjectDAO.addSubject(subject);
     ctx.json(created);
 });
-app.get("/subjects/{planId}", ctx -> {
+app.get("/subject/{planId}", ctx -> {
     int planId = Integer.parseInt(ctx.pathParam("planId"));
-    ctx.json(subjectDAO.getSubjectsByPlanId(planId));
+    ctx.json(subjectDAO.getSubjectsWithProgress(planId));
 });
+
 
 
 // Get subjects by plan

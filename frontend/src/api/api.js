@@ -11,7 +11,7 @@ export const api = axios.create({
 
 // User APIs
 export const loginUser = (email, password) =>
-  api.post('/user/login', { email, password });
+  api.post('/user/login', { email:email, passwordHash:password });
 
 export const signupUser = (name, email, password) =>
   api.post('/user/signup', { name, email, password });
@@ -25,13 +25,24 @@ export const getWeeklyPlans = (userId) =>
 
 // Subjects
 export const getSubjectsByPlanId = (planId) =>
-  api.get(`/subject/${planId}`);
+  api.get(`/subject/plan/${planId}`);
 
-export const addSubject = (planId, name, totalHours) =>
-  api.post('/subject', { planId, name, totalHours });
+export const addSubject = (planId, name, totalHours) => {
+  return axios.post("http://localhost:7070/subject", {
+    planId,
+    name,
+    totalHours
+  });
+};
+
+export const getSubtopicsBySubjectId = (subjectId) =>
+  api.get(`/subtopic/${subjectId}`);
 
 export const addSubtopic = (subjectId, name, estimatedHours) =>
   api.post('/subtopic', { subjectId, name, estimatedHours });
+
+
+
 
 // Tasks
 export const completeTask = (taskId, userId) =>
@@ -40,3 +51,6 @@ export const completeTask = (taskId, userId) =>
 // Streaks
 export const updateStreak = (userId) =>
   api.post(`/streak/${userId}`);
+
+export const completeSubtopic = (subtopicId, completed) =>
+  api.put(`/subtopic/complete/${subtopicId}?completed=${completed}`, null, { params: { completed } });

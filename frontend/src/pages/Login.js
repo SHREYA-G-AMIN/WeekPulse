@@ -1,29 +1,53 @@
-import React,{useState} from 'react';
-import {useNavigate} from 'react-router-dom';
-import {loginUser} from '../api/api';
-const Login=()=>{
-    const [email,setEmail]=useState('');
-    const [password,setPassword]=useState('');
-    const navigate = useNavigate();
+import React, { useState } from "react";
+import { loginUser } from "../api/api";
+import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
-    const handleLogin=async()=>{
-        try{
-            const res=await loginUser(email,password);
-            alert('Login Successful!');
-            localStorage.setItem('userId',res.data.userId);
-            navigate('/dashboard');
-        }catch(err){
-            alert('Login Failed. Please check your credentials.');
-            console.error(err);
-        }
-    };
-    return(
-        <div>
-            <h2>Login</h2>
-            <input placeholder="Email" value={email} onCHarge={e=>setEmail(e.target.value)}/>
-            <input placeholder="Password" type="password" value={password} onChange={e=> setPassword(e.target.value)}/>
-            <button onClick={handleLogin}>Login</button>
-        </div>
-    );
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await loginUser(email, password);
+      console.log(res.data);
+      navigate("/dashboard");
+    } catch (err) {
+      console.error("Login failed", err);
+      alert("Invalid credentials");
+    }
+  };
+
+  return (
+    <div>
+      <h2>Login</h2>
+
+      <form onSubmit={handleLogin}>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <button type="submit">Login</button>
+        
+    <p>
+      New user? <Link to="/signup">Signup here</Link>
+    </p>
+      </form>
+    </div>
+  );
 };
+
 export default Login;
+

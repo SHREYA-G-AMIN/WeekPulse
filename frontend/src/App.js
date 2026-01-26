@@ -7,6 +7,8 @@ import CreateWeeklyPlan from './pages/CreateWeeklyPlan';
 import Subjects from './pages/Subjects';
 import Tasks from './pages/Tasks';
 import Navbar from './components/Navbar';
+import Signup from "./pages/Signup";
+
 
 function App() {
   return (
@@ -18,6 +20,9 @@ function App() {
         <Route path="/create-plan" element={<CreateWeeklyPlan/>}/>
         <Route path="/subjects/:planId" element={<Subjects/>}/>
         <Route path="/tasks/:userId" element={<Tasks/>}/>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+
       </Routes>
     </Router>
   );

@@ -6,6 +6,8 @@ public class Subject {
     private int planId;
     private String name;
     private int totalHours;
+    private int totalTasks;
+private int completedTasks;
 
     // Empty constructor (VERY IMPORTANT for Jackson)
     public Subject() {}
@@ -37,5 +39,10 @@ public class Subject {
 
     public int getTotalHours() { return totalHours; }
     public void setTotalHours(int totalHours) { this.totalHours = totalHours; }
+    public int getTotalTasks() { return totalTasks; }
+public void setTotalTasks(int totalTasks) { this.totalTasks = totalTasks; }
+
+public int getCompletedTasks() { return completedTasks; }
+public void setCompletedTasks(int completedTasks) { this.completedTasks = completedTasks; }
 }
 
