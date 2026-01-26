@@ -1,9 +1,9 @@
 package dao;
-import config.DBConnection;
-import model.User;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+
+import model.User;
 public class UserDAO {
     //Insert user (Signup)
     public boolean createUser(User user){

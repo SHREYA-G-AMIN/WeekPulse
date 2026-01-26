@@ -1,5 +1,5 @@
 package dao;
-import config.DBConnection;
+import dao.DBConnection;
 import model.Streak;
 import java.sql.*;
 

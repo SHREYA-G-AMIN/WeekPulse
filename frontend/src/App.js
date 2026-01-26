@@ -1,24 +1,25 @@
-import logo from './logo.svg';
-import './App.css';
+
+import React from 'react';
+import {BrowserRouter as Router,Routes,Route} from 'react-router-dom';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import CreateWeeklyPlan from './pages/CreateWeeklyPlan';
+import Subjects from './pages/Subjects';
+import Tasks from './pages/Tasks';
+import Navbar from './components/Navbar';
 
 function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      <Navbar/>
+      <Routes>
+        <Route path="/" element={<Login/>}/>
+        <Route path="/dashboard" element={<Dashboard/>}/>
+        <Route path="/create-plan" element={<CreateWeeklyPlan/>}/>
+        <Route path="/subjects/:planId" element={<Subjects/>}/>
+        <Route path="/tasks/:userId" element={<Tasks/>}/>
+      </Routes>
+    </Router>
   );
 }
 

@@ -1,7 +1,8 @@
 package dao;
-import config.DBConnection;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+
 import model.Task;
-import java.sql.*;
 
 public class TaskDAO {
 

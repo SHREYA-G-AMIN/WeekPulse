@@ -1,35 +1,42 @@
 import axios from 'axios';
-const BASE_URL='http://localhost:7070';
-export const api=axios.create({
-    baseURL:BASE_URL,
-    headers:{
-        'Content-Type':'application/json',
-    },
+
+const BASE_URL = 'http://localhost:7070';
+
+export const api = axios.create({
+  baseURL: BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
-//User APIs
-export const loginUser=(email,pssword)=>
-    api.post('/user/login',{email,password});
 
-export const signupUser=(name,email,password)=>
-    api.post('/user/sigup',{name,email,password});
+// User APIs
+export const loginUser = (email, password) =>
+  api.post('/user/login', { email, password });
 
-//Weekly Plan APIs
-export const createWeeklyPlan=(userId,weekStart,weekEnd,totalHours)=>
-    api.post('/weekly-plan',{userId,weekStart,weekEnd,totalHours});
+export const signupUser = (name, email, password) =>
+  api.post('/user/signup', { name, email, password });
 
-export const getWeeklyPlans=(userId)=>
-    api.get(`/weekly-plan/${userId}`);
+// Weekly Plan APIs
+export const createWeeklyPlan = (plan) =>
+  api.post('/weekly-plan', plan);
 
-//Subjects and Subtopics 
-export const addSubject=(planId,name,totalHours)=>
-    api.post('/subject',{planId,name,totalHours});
-export const addSubttopic=(subjectId,name,estimatedHours)=>
-    api.post('/subtopic',{subjectId,name,estimatedHours});
+export const getWeeklyPlans = (userId) =>
+  api.get(`/weekly-plan/${userId}`);
 
-//Tasks
-export const completeTask=(taskId,userId)=>
-    api.put(`/task/complete/${taskId}`,null,{params:{userId}});
+// Subjects
+export const getSubjectsByPlanId = (planId) =>
+  api.get(`/subject/${planId}`);
 
-//Streaks
-export const updateStreak=(userId)=>
-    api.post(`/streak/${userId}`);
+export const addSubject = (planId, name, totalHours) =>
+  api.post('/subject', { planId, name, totalHours });
+
+export const addSubtopic = (subjectId, name, estimatedHours) =>
+  api.post('/subtopic', { subjectId, name, estimatedHours });
+
+// Tasks
+export const completeTask = (taskId, userId) =>
+  api.put(`/task/complete/${taskId}`, null, { params: { userId } });
+
+// Streaks
+export const updateStreak = (userId) =>
+  api.post(`/streak/${userId}`);

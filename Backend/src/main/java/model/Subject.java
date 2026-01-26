@@ -1,4 +1,5 @@
 package model;
+
 public class Subject {
 
     private int subjectId;
@@ -6,14 +7,17 @@ public class Subject {
     private String name;
     private int totalHours;
 
-    // Constructor (insert)
+    // Empty constructor (VERY IMPORTANT for Jackson)
+    public Subject() {}
+
+    // Constructor for insert
     public Subject(int planId, String name, int totalHours) {
         this.planId = planId;
         this.name = name;
         this.totalHours = totalHours;
     }
 
-    // Constructor (fetch)
+    // Constructor for fetch
     public Subject(int subjectId, int planId, String name, int totalHours) {
         this.subjectId = subjectId;
         this.planId = planId;
@@ -21,8 +25,17 @@ public class Subject {
         this.totalHours = totalHours;
     }
 
+    // Getters & setters
     public int getSubjectId() { return subjectId; }
+    public void setSubjectId(int subjectId) { this.subjectId = subjectId; }
+
     public int getPlanId() { return planId; }
+    public void setPlanId(int planId) { this.planId = planId; }
+
     public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
     public int getTotalHours() { return totalHours; }
+    public void setTotalHours(int totalHours) { this.totalHours = totalHours; }
 }
+

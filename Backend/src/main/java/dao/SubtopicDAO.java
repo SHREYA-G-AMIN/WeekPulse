@@ -1,7 +1,8 @@
 package dao;
-import config.DBConnection;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+
 import model.Subtopic;
-import java.sql.*;
 
 public class SubtopicDAO {
 
