@@ -42,7 +42,8 @@ public List<Subject> getSubjectsByPlanId(int planId) {
                 rs.getInt("subject_id"),
                 rs.getInt("plan_id"),
                 rs.getString("name"),
-                rs.getInt("total_hours")
+                rs.getInt("total_hours"),
+                rs.getInt("completed_hours")
             ));
         }
 
@@ -53,17 +54,8 @@ public List<Subject> getSubjectsByPlanId(int planId) {
     return subjects;
 }
 public List<Subject> getSubjectsWithProgress(int planId) {
-    List<Subject> subjects = new ArrayList<>();
-
-    String sql = """
-        SELECT s.subject_id, s.plan_id, s.name, s.total_hours,
-               COUNT(st.subtopic_id) as totalTasks,
-               SUM(CASE WHEN st.completed = 1 THEN 1 ELSE 0 END) as completedTasks
-        FROM subjects s
-        LEFT JOIN subtopics st ON s.subject_id = st.subject_id
-        WHERE s.plan_id = ?
-        GROUP BY s.subject_id
-    """;
+    List<Subject> list = new ArrayList<>();
+    String sql = "SELECT * FROM subjects WHERE plan_id=?";
 
     try (Connection conn = DBConnection.getConnection();
          PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -71,26 +63,30 @@ public List<Subject> getSubjectsWithProgress(int planId) {
         ps.setInt(1, planId);
         ResultSet rs = ps.executeQuery();
 
+        SubtopicDAO subDAO = new SubtopicDAO();
+
         while (rs.next()) {
+            int subjectId = rs.getInt("subject_id");
+            int completedHours = subDAO.getCompletedHoursBySubject(subjectId);
+
             Subject subject = new Subject(
-                rs.getInt("subject_id"),
+                subjectId,
                 rs.getInt("plan_id"),
                 rs.getString("name"),
-                rs.getInt("total_hours")
+                rs.getInt("total_hours"),
+                completedHours
             );
 
-            subject.setTotalTasks(rs.getInt("totalTasks"));
-            subject.setCompletedTasks(rs.getInt("completedTasks"));
-
-            subjects.add(subject);
+            list.add(subject);
         }
 
     } catch (Exception e) {
         e.printStackTrace();
     }
 
-    return subjects;
+    return list;
 }
+
 public boolean updateSubtopicStatus(int subtopicId, boolean completed) {
     String sql = "UPDATE subtopics SET completed = ? WHERE subtopic_id = ?";
 

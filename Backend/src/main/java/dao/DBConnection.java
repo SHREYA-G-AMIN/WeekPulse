@@ -59,14 +59,16 @@ public class DBConnection {
 
             // SUBTOPICS
             stmt.executeUpdate(
-                "CREATE TABLE IF NOT EXISTS subtopics (" +
-                "subtopic_id INTEGER PRIMARY KEY AUTOINCREMENT," +
-                "subject_id INTEGER NOT NULL," +
-                "name TEXT NOT NULL," +
-                "estimated_hours INTEGER NOT NULL," +
-                "FOREIGN KEY (subject_id) REFERENCES subjects(subject_id) ON DELETE CASCADE" +
-                ");"
-            );
+    "CREATE TABLE IF NOT EXISTS subtopics (" +
+    "subtopic_id INTEGER PRIMARY KEY AUTOINCREMENT," +
+    "subject_id INTEGER NOT NULL," +
+    "name TEXT NOT NULL," +
+    "estimated_hours INTEGER NOT NULL," +
+    "completed BOOLEAN DEFAULT 0," +
+    "FOREIGN KEY (subject_id) REFERENCES subjects(subject_id) ON DELETE CASCADE" +
+    ");"
+);
+
 
             // TASKS
             stmt.executeUpdate(

@@ -1,12 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getSubtopicsBySubjectId, addSubtopic, completeSubtopic } from "../api/api";
+import { getSubtopicsBySubjectId, addSubtopic } from "../api/api";
 
 const Tasks = () => {
   const { subjectId } = useParams();
+
   const [subtopics, setSubtopics] = useState([]);
   const [name, setName] = useState("");
-  const [hours, setHours] = useState("");
+  const [estimatedHours, setEstimatedHours] = useState("");
+
+  useEffect(() => {
+    if (subjectId) {
+      fetchSubtopics();
+    }
+  }, [subjectId]);
 
   const fetchSubtopics = async () => {
     try {
@@ -17,46 +24,28 @@ const Tasks = () => {
     }
   };
 
-  useEffect(() => {
-    fetchSubtopics();
-  }, [subjectId]);
-
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    const data = {
-      subjectId: parseInt(subjectId),
-      name: name,
-      estimatedHours: parseInt(hours),
-      completed: false
-    };
+  console.log("subjectId:", subjectId);
+  console.log("name:", name);
+  console.log("estimatedHours:", estimatedHours);
 
-    try {
-      await addSubtopic(data);
-      setName("");
-      setHours("");
-      fetchSubtopics();
-    } catch (err) {
-      console.error("Error adding subtopic", err);
-    }
-  };
+  await addSubtopic(subjectId, name, estimatedHours);
 
-  const toggleComplete = async (id, completed) => {
-    try {
-      await completeSubtopic(id, !completed);
-      fetchSubtopics();
-    } catch (err) {
-      console.error("Error updating status", err);
-    }
-  };
+  setName("");
+  setEstimatedHours("");
+  fetchSubtopics();
+};
+
 
   return (
     <div style={{ padding: "20px" }}>
-      <h2>Subtopics / Tasks</h2>
+      <h2>Tasks</h2>
 
       <form onSubmit={handleSubmit}>
         <input
-          placeholder="Subtopic name"
+          placeholder="Task name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -65,8 +54,8 @@ const Tasks = () => {
         <input
           type="number"
           placeholder="Estimated hours"
-          value={hours}
-          onChange={(e) => setHours(e.target.value)}
+          value={estimatedHours}
+          onChange={(e) => setEstimatedHours(e.target.value)}
           required
         />
 
@@ -79,11 +68,6 @@ const Tasks = () => {
 
       {subtopics.map((task) => (
         <div key={task.subtopicId}>
-          <input
-            type="checkbox"
-            checked={task.completed}
-            onChange={() => toggleComplete(task.subtopicId, task.completed)}
-          />
           {task.name} ({task.estimatedHours} hrs)
         </div>
       ))}
@@ -92,4 +76,6 @@ const Tasks = () => {
 };
 
 export default Tasks;
+
+
 

@@ -50,26 +50,28 @@ export const addSubject = (subject) => {
 export const getSubjectsByPlanId = (planId) => {
   return api.get(`/subject/${planId}`);
 };
+export const getSubjectsWithProgress = (planId) =>
+  axios.get(`http://localhost:7070/subjects/progress/${planId}`);
 
 
 // ================= SUBTOPIC APIs =================
 
 // Add subtopic
-export const addSubtopic = (subtopic) => {
-  return api.post("/subtopic", subtopic);
-};
+export const getSubtopicsBySubjectId = (subjectId) =>
+  axios.get(`${BASE_URL}/subtopic/${subjectId}`);
 
-// Get subtopics by subjectId
-export const getSubtopicsBySubjectId = (subjectId) => {
-  return api.get(`/subtopic/${subjectId}`);
-};
+export const addSubtopic = (subjectId, name, estimatedHours) =>
+  axios.post(`${BASE_URL}/subtopic`, {
+    subjectId: parseInt(subjectId),
+    name: name,
+    estimatedHours: parseInt(estimatedHours),
+    completed: false
+  });
 
-// Complete subtopic
-export const completeSubtopic = (subtopicId, completed) => {
-  return api.put(`/subtopic/complete/${subtopicId}?completed=${completed}`);
-};
-
-
+export const completeSubtopic = (subtopicId, completed) =>
+  axios.put(`${BASE_URL}/subtopic/${subtopicId}`, {
+    completed: completed
+  });
 
 // ================= TASK APIs (optional later) =================
 

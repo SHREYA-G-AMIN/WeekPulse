@@ -61,10 +61,12 @@ public class App {
             ctx.json(subjectDAO.addSubject(subject));
         });
 
-        app.get("/subject/{planId}", ctx -> {
-            int planId = Integer.parseInt(ctx.pathParam("planId"));
-            ctx.json(subjectDAO.getSubjectsWithProgress(planId));
-        });
+        app.get("/subjects/progress/{planId}", ctx -> {
+    int planId = Integer.parseInt(ctx.pathParam("planId"));
+    SubjectDAO dao = new SubjectDAO();
+    ctx.json(dao.getSubjectsWithProgress(planId));
+});
+
     }
 }
 

@@ -70,5 +70,20 @@ public class SubtopicDAO {
             e.printStackTrace();
         }
     }
-}
+    public int getCompletedHoursBySubject(int subjectId) {
+    String sql = "SELECT SUM(estimated_hours) as total FROM subtopics WHERE subject_id=? AND completed=1";
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
 
+        ps.setInt(1, subjectId);
+        ResultSet rs = ps.executeQuery();
+
+        if (rs.next()) {
+            return rs.getInt("total");
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    return 0;
+}
+}

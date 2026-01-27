@@ -8,6 +8,7 @@ public class Subject {
     private int totalHours;
     private int totalTasks;
 private int completedTasks;
+private int completedHours;
 
     // Empty constructor (VERY IMPORTANT for Jackson)
     public Subject() {}
@@ -20,11 +21,12 @@ private int completedTasks;
     }
 
     // Constructor for fetch
-    public Subject(int subjectId, int planId, String name, int totalHours) {
+    public Subject(int subjectId, int planId, String name, int totalHours, int completedHours) {
         this.subjectId = subjectId;
         this.planId = planId;
         this.name = name;
         this.totalHours = totalHours;
+        this.completedHours = completedHours;
     }
 
     // Getters & setters
@@ -44,5 +46,8 @@ public void setTotalTasks(int totalTasks) { this.totalTasks = totalTasks; }
 
 public int getCompletedTasks() { return completedTasks; }
 public void setCompletedTasks(int completedTasks) { this.completedTasks = completedTasks; }
+public int getCompletedHours() {
+    return completedHours;
+}
 }
 

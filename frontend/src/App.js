@@ -19,7 +19,6 @@ function App() {
         <Route path="/dashboard" element={<Dashboard/>}/>
         <Route path="/create-plan" element={<CreateWeeklyPlan/>}/>
         <Route path="/subjects/:planId" element={<Subjects/>}/>
-        <Route path="/tasks/:userId" element={<Tasks/>}/>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/tasks/:subjectId" element={<Tasks />} />

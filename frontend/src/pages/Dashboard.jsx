@@ -26,28 +26,42 @@ const Dashboard = () => {
     }
   };
 
+  const logout = () => {
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
+
   return (
-    <div>
-      <h2>Dashboard</h2>
-      <h3>Welcome {user?.name}</h3>
+    <div style={{ padding: "20px" }}>
+      
+      <h3>Welcome {user?.name} 👋</h3>
 
       <button onClick={() => navigate("/create-plan")}>
-        Create New Weekly Plan
+       + Create New Weekly Plan
+      </button>
+
+      <button onClick={logout} style={{ marginLeft: "10px" }}>
+        Logout
       </button>
 
       <hr />
+      <h3>Your Weekly Plans</h3>
 
       {plans.length === 0 ? (
-        <p>No weekly plans yet.</p>
+        <p>No weekly plans yet. Create one!</p>
       ) : (
         plans.map((plan) => (
-          <div key={plan.planId} style={{ border: "1px solid gray", padding: "10px", margin: "10px" }}>
-            <p><b>Start:</b> {plan.weekStart}</p>
-            <p><b>End:</b> {plan.weekEnd}</p>
-            <p><b>Total Hours:</b> {plan.totalHours}</p>
-            <button onClick={() => navigate(`/subjects/${plan.planId}`)}>
-  View Subjects
-</button>
+          <div key={plan.planId} style={{border: "1px solid #ccc",
+            borderRadius: "8px",
+            padding: "15px",
+            marginBottom: "10px",
+            cursor: "pointer",
+              }}
+              onClick={() => navigate(`/subjects/${plan.planId}`)}>
+            <h4>
+            {plan.weekStart} → {plan.weekEnd}
+          </h4>
+          <p>Total Hours: {plan.totalHours}</p>
 
           </div>
         ))
