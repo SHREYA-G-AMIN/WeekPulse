@@ -109,6 +109,22 @@ public boolean deleteSubject(int subjectId) {
          PreparedStatement ps = conn.prepareStatement(sql)) {
 
         ps.setInt(1, subjectId);
+        
+        return ps.executeUpdate() > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    return false;
+}
+public boolean updateSubjectHours(int subjectId, int totalHours) {
+    String sql = "UPDATE subjects SET total_hours=? WHERE subject_id=?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setInt(1, totalHours);
+        ps.setInt(2, subjectId);
         return ps.executeUpdate() > 0;
 
     } catch (Exception e) {

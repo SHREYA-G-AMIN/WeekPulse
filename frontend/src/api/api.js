@@ -90,4 +90,10 @@ export const deleteSubject = (subjectId) =>
 
 export const deleteSubtopic = (subtopicId) =>
   api.delete(`/subtopic/delete/${subtopicId}`);
+export const updateSubjectHours = (id, hours) => {
+  return axios.put(`${BASE_URL}/subjects/${id}`, {
+    totalHours: hours,
+  });
+};
+
 

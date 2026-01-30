@@ -35,6 +35,13 @@ public class SubjectController {
             boolean success = dao.deleteSubject(id);
             ctx.json(success);
         });
+        app.put("/subjects/{id}", ctx -> {
+    int id = Integer.parseInt(ctx.pathParam("id"));
+    Subject s = ctx.bodyAsClass(Subject.class);
+    boolean success = dao.updateSubjectHours(id, s.getTotalHours());
+    ctx.json(success);
+});
+
     }
 }
 

@@ -1,13 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getSubjectsWithProgress, addSubject,deleteSubject } from "../api/api";
+import {
+  getSubjectsWithProgress,
+  addSubject,
+  deleteSubject,
+} from "../api/api";
 
 const Subjects = () => {
   const { planId } = useParams();
+
   const [subjects, setSubjects] = useState([]);
   const [name, setName] = useState("");
   const [totalHours, setTotalHours] = useState("");
 
+  // Fetch subjects
   const fetchSubjects = async () => {
     try {
       const res = await getSubjectsWithProgress(planId);
@@ -21,6 +27,7 @@ const Subjects = () => {
     fetchSubjects();
   }, [planId]);
 
+  // Add subject
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -39,23 +46,24 @@ const Subjects = () => {
       console.error("Error adding subject", err);
     }
   };
+
+  // Delete subject
   const handleDelete = async (subjectId) => {
-  if (!window.confirm("Delete this subject?")) return;
+    if (!window.confirm("Are you sure you want to delete this subject?")) return;
 
-  try {
-    await deleteSubject(subjectId);
-    fetchSubjects();
-  } catch (err) {
-    console.error("Delete failed", err);
-  }
-};
-
+    try {
+      await deleteSubject(subjectId);
+      fetchSubjects();
+    } catch (err) {
+      console.error("Error deleting subject", err);
+    }
+  };
 
   return (
     <div style={{ padding: "20px" }}>
       <h2>Subjects</h2>
 
-      {/* Add Subject */}
+      {/* Add Subject Form */}
       <form onSubmit={handleSubmit}>
         <input
           placeholder="Subject name"
@@ -72,7 +80,7 @@ const Subjects = () => {
           required
         />
 
-        <button>Add Subject</button>
+        <button type="submit">Add Subject</button>
       </form>
 
       <hr />
@@ -89,7 +97,15 @@ const Subjects = () => {
               );
 
         return (
-          <div key={subject.subjectId} style={{ marginBottom: "20px" }}>
+          <div
+            key={subject.subjectId}
+            style={{
+              border: "1px solid #ccc",
+              padding: "10px",
+              marginBottom: "15px",
+              borderRadius: "5px",
+            }}
+          >
             <Link to={`/tasks/${subject.subjectId}`}>
               <strong>{subject.name}</strong>
             </Link>
@@ -98,12 +114,14 @@ const Subjects = () => {
               {subject.completedHours} / {subject.totalHours} hrs ({percent}%)
             </p>
 
+            {/* Progress bar */}
             <div
               style={{
                 width: "300px",
                 height: "10px",
                 backgroundColor: "#ddd",
                 borderRadius: "5px",
+                marginBottom: "8px",
               }}
             >
               <div
@@ -115,6 +133,20 @@ const Subjects = () => {
                 }}
               ></div>
             </div>
+
+            {/* Delete button */}
+            <button
+              onClick={() => handleDelete(subject.subjectId)}
+              style={{
+                backgroundColor: "red",
+                color: "white",
+                border: "none",
+                padding: "5px 10px",
+                cursor: "pointer",
+              }}
+            >
+              Delete
+            </button>
           </div>
         );
       })}
@@ -123,6 +155,3 @@ const Subjects = () => {
 };
 
 export default Subjects;
-
-
-

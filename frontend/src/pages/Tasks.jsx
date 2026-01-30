@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getSubtopicsBySubjectId, addSubtopic,deleteSubtopic } from "../api/api";
+import { getSubtopicsBySubjectId, addSubtopic,deleteSubtopic,completeSubtopic } from "../api/api";
 
 const Tasks = () => {
   const { subjectId } = useParams();
@@ -37,6 +37,11 @@ const Tasks = () => {
   setEstimatedHours("");
   fetchSubtopics();
 };
+ const toggleComplete = async (id, completed) => {
+    await completeSubtopic(id, !completed);
+    fetchSubtopics();
+  };
+
 const handleDelete = async (id) => {
   if (!window.confirm("Delete this task?")) return;
 
@@ -73,16 +78,36 @@ const handleDelete = async (id) => {
       </form>
 
       <hr />
+{subtopics.length === 0 && <p>No tasks yet</p>}
+ {subtopics.map((task) => (
+        <div key={task.subtopicId} style={{ marginBottom: "10px" }}>
+          <input
+            type="checkbox"
+            checked={task.completed}
+            onChange={() => toggleComplete(task.subtopicId, task.completed)}
+          />
 
-      {subtopics.length === 0 && <p>No tasks yet</p>}
+          <span style={{ marginLeft: "8px" }}>
+            {task.name} ({task.estimatedHours} hrs)
+          </span>
 
-      {subtopics.map((task) => (
-        <div key={task.subtopicId}>
-          {task.name} ({task.estimatedHours} hrs)
+          <button
+            onClick={() => handleDelete(task.subtopicId)}
+            style={{
+              marginLeft: "10px",
+              background: "red",
+              color: "white",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            Delete
+          </button>
         </div>
       ))}
     </div>
   );
+
 };
 
 export default Tasks;

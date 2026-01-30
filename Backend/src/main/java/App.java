@@ -6,7 +6,6 @@ import io.javalin.Javalin;
 import model.Subject;
 import model.User;
 import model.WeeklyPlan;   // ✅ REQUIRED
-
 public class App {
 
     public static void main(String[] args) {
@@ -65,6 +64,12 @@ public class App {
     int planId = Integer.parseInt(ctx.pathParam("planId"));
     SubjectDAO dao = new SubjectDAO();
     ctx.json(dao.getSubjectsWithProgress(planId));
+});
+app.delete("/subjects/{id}", ctx -> {
+    int id = Integer.parseInt(ctx.pathParam("id"));
+    SubjectDAO dao = new SubjectDAO();
+    boolean success = dao.deleteSubject(id);
+    ctx.json(success);
 });
 
     }
