@@ -102,6 +102,20 @@ public boolean updateSubtopicStatus(int subtopicId, boolean completed) {
         return false;
     }
 }
+public boolean deleteSubject(int subjectId) {
+    String sql = "DELETE FROM subjects WHERE subject_id = ?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setInt(1, subjectId);
+        return ps.executeUpdate() > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    return false;
+}
 
 
 }

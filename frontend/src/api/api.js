@@ -85,3 +85,9 @@ export const completeTask = (taskId, userId) => {
 export const updateStreak = (userId) => {
   return api.post(`/streak/${userId}`);
 };
+export const deleteSubject = (subjectId) =>
+  api.delete(`/subjects/delete/${subjectId}`);
+
+export const deleteSubtopic = (subtopicId) =>
+  api.delete(`/subtopic/delete/${subtopicId}`);
+

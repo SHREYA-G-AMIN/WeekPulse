@@ -86,4 +86,19 @@ public class SubtopicDAO {
     }
     return 0;
 }
+public boolean deleteSubtopic(int subtopicId) {
+    String sql = "DELETE FROM subtopics WHERE subtopic_id = ?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setInt(1, subtopicId);
+        return ps.executeUpdate() > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    return false;
+}
+
 }

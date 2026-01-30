@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getSubtopicsBySubjectId, addSubtopic } from "../api/api";
+import { getSubtopicsBySubjectId, addSubtopic,deleteSubtopic } from "../api/api";
 
 const Tasks = () => {
   const { subjectId } = useParams();
@@ -36,6 +36,16 @@ const Tasks = () => {
   setName("");
   setEstimatedHours("");
   fetchSubtopics();
+};
+const handleDelete = async (id) => {
+  if (!window.confirm("Delete this task?")) return;
+
+  try {
+    await deleteSubtopic(id);
+    fetchSubtopics();
+  } catch (err) {
+    console.error("Delete failed", err);
+  }
 };
 
 
