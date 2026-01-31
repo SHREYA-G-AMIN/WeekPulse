@@ -8,6 +8,7 @@ App.class
 model\WeeklyPlanTest.class
 dao\StreakDAO.class
 dao\WeeklyPlanDAO.class
+controller\SubjectController.class
 dao\TaskDAO.class
 service\TaskGeneratorService.class
 dao\UserDAO.class

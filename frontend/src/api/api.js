@@ -52,6 +52,11 @@ export const getSubjectsByPlanId = (planId) => {
 };
 export const getSubjectsWithProgress = (planId) =>
   axios.get(`http://localhost:7070/subjects/progress/${planId}`);
+export const deleteSubject = (subjectId) =>
+  api.delete(`${BASE_URL}/subjects/${subjectId}`);
+export const updateSubjectHours = (subjectId, totalHours) =>
+  axios.put(`${BASE_URL}/subjects/${subjectId}?totalHours=${totalHours}`);
+
 
 
 // ================= SUBTOPIC APIs =================
@@ -85,15 +90,9 @@ export const completeTask = (taskId, userId) => {
 export const updateStreak = (userId) => {
   return api.post(`/streak/${userId}`);
 };
-export const deleteSubject = (subjectId) =>
-  api.delete(`/subjects/delete/${subjectId}`);
+
 
 export const deleteSubtopic = (subtopicId) =>
-  api.delete(`/subtopic/delete/${subtopicId}`);
-export const updateSubjectHours = (id, hours) => {
-  return axios.put(`${BASE_URL}/subjects/${id}`, {
-    totalHours: hours,
-  });
-};
+  api.delete(`${BASE_URL}/subtopic/${subtopicId}`);
 
 

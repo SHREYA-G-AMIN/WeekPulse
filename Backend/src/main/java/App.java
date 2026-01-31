@@ -59,18 +59,31 @@ public class App {
             Subject subject = ctx.bodyAsClass(Subject.class);
             ctx.json(subjectDAO.addSubject(subject));
         });
-
+// subject progress status
         app.get("/subjects/progress/{planId}", ctx -> {
     int planId = Integer.parseInt(ctx.pathParam("planId"));
     SubjectDAO dao = new SubjectDAO();
     ctx.json(dao.getSubjectsWithProgress(planId));
 });
+// deleting subjects
 app.delete("/subjects/{id}", ctx -> {
     int id = Integer.parseInt(ctx.pathParam("id"));
     SubjectDAO dao = new SubjectDAO();
     boolean success = dao.deleteSubject(id);
     ctx.json(success);
 });
+
+//update subject hours
+app.put("/subjects/{id}", ctx -> {
+    System.out.println("UPDATE SUBJECT HIT");
+    int id = Integer.parseInt(ctx.pathParam("id"));
+    int totalHours = Integer.parseInt(ctx.queryParam("totalHours"));
+    subjectDAO.updateSubjectHours(id, totalHours);
+
+    ctx.result("Updated");
+});
+
+
 
     }
 }

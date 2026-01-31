@@ -4,6 +4,7 @@ import {
   getSubjectsWithProgress,
   addSubject,
   deleteSubject,
+  updateSubjectHours
 } from "../api/api";
 
 const Subjects = () => {
@@ -12,6 +13,9 @@ const Subjects = () => {
   const [subjects, setSubjects] = useState([]);
   const [name, setName] = useState("");
   const [totalHours, setTotalHours] = useState("");
+  const [editId, setEditId] = useState(null);
+const [editHours, setEditHours] = useState("");
+
 
   // Fetch subjects
   const fetchSubjects = async () => {
@@ -58,7 +62,18 @@ const Subjects = () => {
       console.error("Error deleting subject", err);
     }
   };
+//Update subject hours 
+const handleUpdate = async (subjectId) => {
+  try{
+  await updateSubjectHours(subjectId, editHours);
+  setEditId(null);
+  fetchSubjects();
+  }catch(err){
+    console.error("Error updating subject",err);
+  }
+};
 
+//==============================================================
   return (
     <div style={{ padding: "20px" }}>
       <h2>Subjects</h2>
@@ -134,19 +149,50 @@ const Subjects = () => {
               ></div>
             </div>
 
-            {/* Delete button */}
-            <button
-              onClick={() => handleDelete(subject.subjectId)}
-              style={{
-                backgroundColor: "red",
-                color: "white",
-                border: "none",
-                padding: "5px 10px",
-                cursor: "pointer",
-              }}
-            >
-              Delete
-            </button>
+            {/* Edit Hours */}
+{editId === subject.subjectId ? (
+  <>
+    <input
+      type="number"
+      value={editHours}
+      onChange={(e) => setEditHours(e.target.value)}
+      style={{ marginRight: "8px" }}
+    />
+    <button onClick={() => handleUpdate(subject.subjectId)}>Save</button>
+  </>
+) : (
+  <button
+    onClick={() => {
+      setEditId(subject.subjectId);
+      setEditHours(subject.totalHours);
+    }}
+    style={{
+      marginRight: "10px",
+      backgroundColor: "orange",
+      color: "white",
+      border: "none",
+      padding: "5px 10px",
+      cursor: "pointer",
+    }}
+  >
+    Edit Hours
+  </button>
+)}
+
+{/* Delete button */}
+<button
+  onClick={() => handleDelete(subject.subjectId)}
+  style={{
+    backgroundColor: "red",
+    color: "white",
+    border: "none",
+    padding: "5px 10px",
+    cursor: "pointer",
+  }}
+>
+  Delete
+</button>
+
           </div>
         );
       })}
