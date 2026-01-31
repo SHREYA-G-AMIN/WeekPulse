@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getSubtopicsBySubjectId, addSubtopic,deleteSubtopic,completeSubtopic } from "../api/api";
+import { getSubtopicsBySubjectId, addSubtopic,deleteSubtopic,completeSubtopic,updateTaskStatus } from "../api/api";
 
 const Tasks = () => {
   const { subjectId } = useParams();
-
   const [subtopics, setSubtopics] = useState([]);
   const [name, setName] = useState("");
   const [estimatedHours, setEstimatedHours] = useState("");
+const [tasks, setTasks] = useState([]);
 
   useEffect(() => {
     if (subjectId) {
@@ -21,6 +21,14 @@ const Tasks = () => {
       setSubtopics(res.data);
     } catch (err) {
       console.error("Error fetching subtopics", err);
+    }
+  };
+  const handleCheckbox = async (taskId, completed) => {
+    try {
+      await updateTaskStatus(taskId, completed);
+      fetchSubtopics(); // refresh list
+    } catch (err) {
+      console.error("Error updating task", err);
     }
   };
 
@@ -38,8 +46,12 @@ const Tasks = () => {
   fetchSubtopics();
 };
  const toggleComplete = async (id, completed) => {
+  try{
     await completeSubtopic(id, !completed);
     fetchSubtopics();
+  }catch(err){
+    console.error("Error updating task",err);
+  }
   };
 
 const handleDelete = async (id) => {
@@ -87,7 +99,9 @@ const handleDelete = async (id) => {
             onChange={() => toggleComplete(task.subtopicId, task.completed)}
           />
 
-          <span style={{ marginLeft: "8px" }}>
+          <span style={{ marginLeft: "8px",
+            textDecoration: task.completed ? "line-through" : "none"
+           }}>
             {task.name} ({task.estimatedHours} hrs)
           </span>
 

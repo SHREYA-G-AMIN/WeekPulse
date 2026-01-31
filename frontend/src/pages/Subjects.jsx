@@ -67,6 +67,7 @@ const handleUpdate = async (subjectId) => {
   try{
   await updateSubjectHours(subjectId, editHours);
   setEditId(null);
+  setEditHours("");
   fetchSubjects();
   }catch(err){
     console.error("Error updating subject",err);
@@ -159,8 +160,14 @@ const handleUpdate = async (subjectId) => {
       style={{ marginRight: "8px" }}
     />
     <button onClick={() => handleUpdate(subject.subjectId)}>Save</button>
+    <button onClick={() => setEditId(null)}>Cancel</button>
   </>
 ) : (
+  <>
+  <p>
+      {subject.completedHours} / {subject.totalHours} hrs ({percent}%)
+    </p>
+
   <button
     onClick={() => {
       setEditId(subject.subjectId);
@@ -173,10 +180,13 @@ const handleUpdate = async (subjectId) => {
       border: "none",
       padding: "5px 10px",
       cursor: "pointer",
+      width: `${percent}%`,
+      transition: "width 0.5s ease"
     }}
   >
     Edit Hours
   </button>
+  </>
 )}
 
 {/* Delete button */}

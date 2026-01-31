@@ -56,20 +56,7 @@ public class SubtopicDAO {
         return list;
     }
 
-    public void updateCompleted(int subtopicId, boolean completed) {
-        String sql = "UPDATE subtopics SET completed=? WHERE subtopic_id=?";
-
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setBoolean(1, completed);
-            ps.setInt(2, subtopicId);
-            ps.executeUpdate();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
+  
     public int getCompletedHoursBySubject(int subjectId) {
     String sql = "SELECT SUM(estimated_hours) as total FROM subtopics WHERE subject_id=? AND completed=1";
     try (Connection conn = DBConnection.getConnection();
@@ -100,5 +87,28 @@ public boolean deleteSubtopic(int subtopicId) {
     }
     return false;
 }
+
+
+public boolean updateSubtopicCompleted(int subtopicId, boolean completed) {
+
+    String sql = "UPDATE subtopics SET completed = ? WHERE subtopic_id = ?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setBoolean(1, completed);
+        ps.setInt(2, subtopicId);
+
+        int rows = ps.executeUpdate();
+        System.out.println("Rows updated = " + rows);
+
+        return rows > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        return false;
+    }
+}
+
 
 }

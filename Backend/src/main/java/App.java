@@ -1,5 +1,7 @@
 import controller.SubtopicController;
 import dao.SubjectDAO;
+import dao.SubtopicDAO;
+import dao.TaskDAO;
 import dao.UserDAO;
 import dao.WeeklyPlanDAO;
 import io.javalin.Javalin;
@@ -19,6 +21,8 @@ public class App {
         UserDAO userDAO = new UserDAO();
         WeeklyPlanDAO weeklyPlanDAO = new WeeklyPlanDAO();
         SubjectDAO subjectDAO = new SubjectDAO();
+        TaskDAO taskDAO = new TaskDAO();
+        SubtopicDAO subtopicDAO = new SubtopicDAO();
 
         app.get("/", ctx -> ctx.result("WeekPulse backend is alive 🚀"));
 
@@ -82,6 +86,16 @@ app.put("/subjects/{id}", ctx -> {
 
     ctx.result("Updated");
 });
+
+app.put("/subtopic/{id}", ctx -> {
+    int taskId = Integer.parseInt(ctx.pathParam("id"));
+    boolean completed = Boolean.parseBoolean(ctx.queryParam("completed"));
+
+    boolean result = subtopicDAO.updateSubtopicCompleted(taskId, completed);
+
+    ctx.json(result);
+});
+
 
 
 

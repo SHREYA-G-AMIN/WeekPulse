@@ -73,15 +73,20 @@ export const addSubtopic = (subjectId, name, estimatedHours) =>
     completed: false
   });
 
-export const completeSubtopic = (subtopicId, completed) =>
-  axios.put(`${BASE_URL}/subtopic/${subtopicId}`, {
-    completed: completed
-  });
+export const completeSubtopic = (id, completed) => {
+ return axios.put(`http://localhost:7070/subtopic/${id}?completed=${completed}`);
+};
+
 
 // ================= TASK APIs (optional later) =================
 
 export const completeTask = (taskId, userId) => {
   return api.put(`/task/complete/${taskId}?userId=${userId}`);
+};
+export const updateTaskStatus = (taskId, completed) => {
+  return axios.put(`http://localhost:7070/tasks/${taskId}`, null, {
+    params: { completed }
+  });
 };
 
 

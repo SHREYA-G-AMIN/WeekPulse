@@ -49,4 +49,24 @@ public class TaskDAO {
         return false;
     }
 }
+public boolean updateTaskStatus(int taskId, boolean completed) {
+
+    String sql = "UPDATE tasks SET status = ? WHERE task_id = ?";
+
+    try (Connection conn = DBConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+
+        ps.setString(1, completed ? "COMPLETED" : "PENDING");
+        ps.setInt(2, taskId);
+
+        int rows = ps.executeUpdate();
+        return rows > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace(); // VERY IMPORTANT
+        return false;
+    }
+}
+
+
 }
