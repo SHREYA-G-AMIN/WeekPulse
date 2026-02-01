@@ -96,7 +96,7 @@ public boolean updateSubtopicCompleted(int subtopicId, boolean completed) {
     try (Connection conn = DBConnection.getConnection();
          PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        ps.setBoolean(1, completed);
+        ps.setInt(1, completed?1:0);
         ps.setInt(2, subtopicId);
 
         int rows = ps.executeUpdate();

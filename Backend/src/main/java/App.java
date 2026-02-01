@@ -86,19 +86,6 @@ app.put("/subjects/{id}", ctx -> {
 
     ctx.result("Updated");
 });
-
-app.put("/subtopic/{id}", ctx -> {
-    int taskId = Integer.parseInt(ctx.pathParam("id"));
-    boolean completed = Boolean.parseBoolean(ctx.queryParam("completed"));
-
-    boolean result = subtopicDAO.updateSubtopicCompleted(taskId, completed);
-
-    ctx.json(result);
-});
-
-
-
-
     }
 }
 
