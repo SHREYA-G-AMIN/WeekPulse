@@ -5,13 +5,15 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 import model.Subtopic;
 
 public class SubtopicDAO {
 
     public boolean addSubtopic(Subtopic s) {
-        String sql = "INSERT INTO subtopics (subject_id, name, estimated_hours, completed) VALUES (?,?,?,?)";
+        String sql = "INSERT INTO subtopics (subject_id, name, estimated_hours, completed, due_date) VALUES (?,?,?,?,?)";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -20,6 +22,7 @@ public class SubtopicDAO {
             ps.setString(2, s.getName());
             ps.setInt(3, s.getEstimatedHours());
             ps.setBoolean(4, s.isCompleted());
+            ps.setString(5, s.getDueDate());
 
             return ps.executeUpdate() > 0;
 
@@ -45,7 +48,8 @@ public class SubtopicDAO {
                     rs.getInt("subject_id"),
                     rs.getString("name"),
                     rs.getInt("estimated_hours"),
-                    rs.getBoolean("completed")
+                    rs.getBoolean("completed"),
+                    rs.getString("due_date")
                 ));
             }
 
@@ -72,6 +76,27 @@ public class SubtopicDAO {
         e.printStackTrace();
     }
     return 0;
+}
+public List<Map<String, Object>> getTodayForUser(int userId, String date) {
+    List<Map<String, Object>> list = new ArrayList<>();
+    String sql = "SELECT st.subtopic_id, st.subject_id, st.name, st.estimated_hours, st.completed, st.due_date, " +
+            "s.name subject_name, p.plan_id FROM subtopics st " +
+            "JOIN subjects s ON s.subject_id=st.subject_id JOIN weekly_plans p ON p.plan_id=s.plan_id " +
+            "WHERE p.user_id=? AND st.due_date=? ORDER BY st.completed, s.name, st.subtopic_id";
+    try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setInt(1, userId); ps.setString(2, date);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Map<String, Object> task = new LinkedHashMap<>();
+                task.put("subtopicId", rs.getInt("subtopic_id")); task.put("subjectId", rs.getInt("subject_id"));
+                task.put("name", rs.getString("name")); task.put("estimatedHours", rs.getInt("estimated_hours"));
+                task.put("completed", rs.getBoolean("completed")); task.put("dueDate", rs.getString("due_date"));
+                task.put("subjectName", rs.getString("subject_name")); task.put("planId", rs.getInt("plan_id"));
+                list.add(task);
+            }
+        }
+    } catch (Exception e) { throw new RuntimeException("Could not load today's tasks", e); }
+    return list;
 }
 public boolean deleteSubtopic(int subtopicId) {
     String sql = "DELETE FROM subtopics WHERE subtopic_id = ?";

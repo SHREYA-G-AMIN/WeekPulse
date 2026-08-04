@@ -181,6 +181,11 @@ public class App {
             streaks.createIfNotExists(userId);
             ctx.json(streaks.getByUserId(userId));
         });
+        app.get("/today", ctx -> {
+            String date = ctx.queryParam("date");
+            if (date == null || date.isBlank()) date = java.time.LocalDate.now().toString();
+            ctx.json(subtopics.getTodayForUser(authUser(ctx), date));
+        });
     }
 
     private static String clean(String value) {

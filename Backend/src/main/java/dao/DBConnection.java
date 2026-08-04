@@ -73,10 +73,13 @@ public class DBConnection {
     "subject_id INTEGER NOT NULL," +
     "name TEXT NOT NULL," +
     "estimated_hours INTEGER NOT NULL," +
+    "due_date DATE," +
     "completed BOOLEAN DEFAULT 0," +
     "FOREIGN KEY (subject_id) REFERENCES subjects(subject_id) ON DELETE CASCADE" +
     ");"
 );
+            try { stmt.executeUpdate("ALTER TABLE subtopics ADD COLUMN due_date DATE"); }
+            catch (Exception ignored) { /* Existing databases already have the column. */ }
 
 
             // TASKS

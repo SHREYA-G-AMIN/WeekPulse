@@ -6,7 +6,8 @@ public class Subtopic {
     private int subjectId;
     private String name;
     private int estimatedHours;
-    private boolean completed;   // ✅ MISSING FIELD
+    private boolean completed;
+    private String dueDate;
 
     public Subtopic() {} // for Jackson
 
@@ -24,6 +25,10 @@ public class Subtopic {
         this.estimatedHours = estimatedHours;
         this.completed = completed;
     }
+    public Subtopic(int subtopicId, int subjectId, String name, int estimatedHours, boolean completed, String dueDate) {
+        this(subtopicId, subjectId, name, estimatedHours, completed);
+        this.dueDate = dueDate;
+    }
 
     public int getSubtopicId() { return subtopicId; }
     public void setSubtopicId(int subtopicId) { this.subtopicId = subtopicId; }
@@ -39,4 +44,6 @@ public class Subtopic {
 
     public boolean isCompleted() { return completed; }
     public void setCompleted(boolean completed) { this.completed = completed; }
+    public String getDueDate() { return dueDate; }
+    public void setDueDate(String dueDate) { this.dueDate = dueDate; }
 }

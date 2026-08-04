@@ -32,6 +32,7 @@ export const addSubtopic = (task) => api.post("/subtopics", task);
 export const updateSubtopic = (id, completed, userId) => api.put(`/subtopics/${id}`, { completed }, { params: { userId } });
 export const deleteSubtopic = (id) => api.delete(`/subtopics/${id}`);
 export const getStreak = (userId) => api.get(`/streak/${userId}`);
+export const getTodayTasks = (date) => api.get("/today", { params: { date } });
 export const logoutUser = () => api.post("/user/logout");
 
 export const getErrorMessage = (error) =>
