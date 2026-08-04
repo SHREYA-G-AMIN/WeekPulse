@@ -7,10 +7,11 @@ import CreateWeeklyPlan from "./pages/CreateWeeklyPlan";
 import Subjects from "./pages/Subjects";
 import Tasks from "./pages/Tasks";
 import "./App.css";
+import { AmbientGrid } from "./components/PulseGraphic";
 
 const user = () => localStorage.getItem("token") ? JSON.parse(localStorage.getItem("user") || "null") : null;
 const Protected = ({ children }) => user() ? children : <Navigate to="/login" replace />;
-const Shell = ({ children }) => <Protected><Navbar />{children}</Protected>;
+const Shell = ({ children }) => <Protected><AmbientGrid /><Navbar /><div className="route-reveal">{children}</div></Protected>;
 
 export default function App() {
   return (
