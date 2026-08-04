@@ -71,4 +71,10 @@ public class WeeklyPlanDAO {
             throw new RuntimeException("Could not delete plan", e);
         }
     }
+    public boolean updatePlan(int planId,int userId,LocalDate start,LocalDate end,int hours){
+        String sql="UPDATE weekly_plans SET week_start=?,week_end=?,total_hours=? WHERE plan_id=? AND user_id=?";
+        try(Connection conn=DBConnection.getConnection();PreparedStatement ps=conn.prepareStatement(sql)){
+            ps.setString(1,start.toString());ps.setString(2,end.toString());ps.setInt(3,hours);ps.setInt(4,planId);ps.setInt(5,userId);return ps.executeUpdate()>0;
+        }catch(Exception e){throw new RuntimeException("Could not update plan",e);}
+    }
 }

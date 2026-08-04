@@ -134,6 +134,11 @@ public boolean updateSubtopicCompleted(int subtopicId, boolean completed) {
         return false;
     }
 }
+public boolean updateSubtopic(int id,String name,int hours,String dueDate){
+    try(Connection conn=DBConnection.getConnection();PreparedStatement ps=conn.prepareStatement("UPDATE subtopics SET name=?,estimated_hours=?,due_date=? WHERE subtopic_id=?")){
+        ps.setString(1,name);ps.setInt(2,hours);ps.setString(3,dueDate);ps.setInt(4,id);return ps.executeUpdate()>0;
+    }catch(Exception e){throw new RuntimeException("Could not update task",e);}
+}
 
 
 }

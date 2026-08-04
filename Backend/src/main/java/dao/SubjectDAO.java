@@ -134,6 +134,11 @@ public boolean updateSubjectHours(int subjectId, int totalHours) {
     }
     return false;
 }
+public boolean updateSubject(int subjectId,String name,int totalHours){
+    try(Connection conn=DBConnection.getConnection();PreparedStatement ps=conn.prepareStatement("UPDATE subjects SET name=?,total_hours=? WHERE subject_id=?")){
+        ps.setString(1,name);ps.setInt(2,totalHours);ps.setInt(3,subjectId);return ps.executeUpdate()>0;
+    }catch(Exception e){throw new RuntimeException("Could not update subject",e);}
+}
 
 
 }

@@ -23,13 +23,15 @@ export const loginUser = (email, password) => api.post("/user/login", { email, p
 export const createWeeklyPlan = (plan) => api.post("/weekly-plan", plan);
 export const getWeeklyPlans = (userId) => api.get(`/weekly-plan/${userId}`);
 export const deleteWeeklyPlan = (planId, userId) => api.delete(`/weekly-plan/${planId}`, { params: { userId } });
+export const updateWeeklyPlan = (planId, plan) => api.put(`/weekly-plan/${planId}`, plan);
 export const addSubject = (subject) => api.post("/subjects", subject);
 export const getSubjects = (planId) => api.get(`/subjects/${planId}`);
 export const deleteSubject = (subjectId) => api.delete(`/subjects/${subjectId}`);
-export const updateSubjectHours = (subjectId, totalHours) => api.put(`/subjects/${subjectId}`, { totalHours });
+export const updateSubject = (subjectId, subject) => api.put(`/subjects/${subjectId}`, subject);
 export const getSubtopics = (subjectId) => api.get(`/subtopics/${subjectId}`);
 export const addSubtopic = (task) => api.post("/subtopics", task);
 export const updateSubtopic = (id, completed, userId) => api.put(`/subtopics/${id}`, { completed }, { params: { userId } });
+export const editSubtopic = (id, task) => api.put(`/subtopics/${id}`, task);
 export const deleteSubtopic = (id) => api.delete(`/subtopics/${id}`);
 export const getStreak = (userId) => api.get(`/streak/${userId}`);
 export const getTodayTasks = (date) => api.get("/today", { params: { date } });

@@ -26,6 +26,7 @@ export default function App() {
         <Route path="/today" element={<Shell><Today /></Shell>} />
         <Route path="/review/:planId" element={<Shell><WeeklyReview /></Shell>} />
         <Route path="/create-plan" element={<Shell><CreateWeeklyPlan /></Shell>} />
+        <Route path="/edit-plan/:planId" element={<Shell><CreateWeeklyPlan /></Shell>} />
         <Route path="/subjects/:planId" element={<Shell><Subjects /></Shell>} />
         <Route path="/tasks/:subjectId" element={<Shell><Tasks /></Shell>} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -112,6 +112,7 @@ public class App {
             boolean deleted = plans.deletePlan(ctx.pathParamAsClass("planId", Integer.class).get(), userId);
             ctx.status(deleted ? HttpStatus.NO_CONTENT : HttpStatus.NOT_FOUND);
         });
+        app.put("/weekly-plan/{planId}",ctx->{int id=ctx.pathParamAsClass("planId",Integer.class).get();WeeklyPlan plan=ctx.bodyAsClass(WeeklyPlan.class);if(plan.getWeekStart()==null||plan.getWeekEnd()==null||plan.getWeekEnd().isBefore(plan.getWeekStart())||plan.getTotalHours()<=0){ctx.status(HttpStatus.BAD_REQUEST).json(Map.of("message","Enter a valid week and study-hour goal."));return;}ctx.json(Map.of("updated",plans.updatePlan(id,authUser(ctx),plan.getWeekStart(),plan.getWeekEnd(),plan.getTotalHours())));});
 
         app.post("/subjects", ctx -> {
             Subject subject = ctx.bodyAsClass(Subject.class);
@@ -133,8 +134,8 @@ public class App {
             int id = ctx.pathParamAsClass("id", Integer.class).get();
             if (!ownership.subject(id, authUser(ctx))) { ctx.status(HttpStatus.NOT_FOUND); return; }
             Subject subject = ctx.bodyAsClass(Subject.class);
-            if (subject.getTotalHours() <= 0) { ctx.status(HttpStatus.BAD_REQUEST); return; }
-            ctx.json(Map.of("updated", subjects.updateSubjectHours(id, subject.getTotalHours())));
+            if (clean(subject.getName()).isEmpty() || subject.getTotalHours() <= 0) { ctx.status(HttpStatus.BAD_REQUEST); return; }
+            ctx.json(Map.of("updated", subjects.updateSubject(id,clean(subject.getName()),subject.getTotalHours())));
         });
         app.delete("/subjects/{id}", ctx -> {
             int id = ctx.pathParamAsClass("id", Integer.class).get();
@@ -162,13 +163,12 @@ public class App {
         app.put("/subtopics/{id}", ctx -> {
             int id = ctx.pathParamAsClass("id", Integer.class).get();
             if (!ownership.subtopic(id, authUser(ctx))) { ctx.status(HttpStatus.NOT_FOUND); return; }
-            Map<String, Boolean> body = ctx.bodyAsClass(Map.class);
-            boolean completed = Boolean.TRUE.equals(body.get("completed"));
-            boolean updated = subtopics.updateSubtopicCompleted(id, completed);
-            if (updated && completed) {
-                new StreakService().updateStreak(authUser(ctx));
+            Map<String, Object> body = ctx.bodyAsClass(Map.class);
+            if(body.containsKey("completed")){
+                boolean completed=Boolean.TRUE.equals(body.get("completed"));boolean updated=subtopics.updateSubtopicCompleted(id,completed);if(updated&&completed)new StreakService().updateStreak(authUser(ctx));ctx.json(Map.of("updated",updated));
+            }else{
+                String name=clean((String)body.get("name"));int hours=((Number)body.getOrDefault("estimatedHours",0)).intValue();String dueDate=(String)body.get("dueDate");if(name.isEmpty()||hours<=0){ctx.status(HttpStatus.BAD_REQUEST).json(Map.of("message","Task name and hours are required."));return;}ctx.json(Map.of("updated",subtopics.updateSubtopic(id,name,hours,dueDate)));
             }
-            ctx.json(Map.of("updated", updated));
         });
         app.delete("/subtopics/{id}", ctx -> {
             int id = ctx.pathParamAsClass("id", Integer.class).get();
