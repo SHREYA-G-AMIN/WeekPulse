@@ -36,7 +36,12 @@ public class WeeklyPlanDAO {
     public List<WeeklyPlan> getPlansByUser(int userId) {
 
         List<WeeklyPlan> plans = new ArrayList<>();
-        String sql = "SELECT * FROM weekly_plans WHERE user_id = ? ORDER BY week_start DESC";
+        String sql = "SELECT p.*, COUNT(st.subtopic_id) total_tasks, " +
+                "COALESCE(SUM(CASE WHEN st.completed = 1 THEN 1 ELSE 0 END), 0) completed_tasks, " +
+                "COALESCE(SUM(CASE WHEN st.completed = 1 THEN st.estimated_hours ELSE 0 END), 0) completed_hours " +
+                "FROM weekly_plans p LEFT JOIN subjects s ON s.plan_id = p.plan_id " +
+                "LEFT JOIN subtopics st ON st.subject_id = s.subject_id " +
+                "WHERE p.user_id = ? GROUP BY p.plan_id ORDER BY p.week_start DESC";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -45,15 +50,17 @@ public class WeeklyPlanDAO {
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                plans.add(
-                    new WeeklyPlan(
+                WeeklyPlan plan = new WeeklyPlan(
                         rs.getInt("plan_id"),
                         rs.getInt("user_id"),
                         LocalDate.parse(rs.getString("week_start")),
                         LocalDate.parse(rs.getString("week_end")),
                         rs.getInt("total_hours")
-                    )
-                );
+                    );
+                plan.setCompletedHours(rs.getInt("completed_hours"));
+                plan.setTotalTasks(rs.getInt("total_tasks"));
+                plan.setCompletedTasks(rs.getInt("completed_tasks"));
+                plans.add(plan);
             }
 
         } catch (Exception e) {
