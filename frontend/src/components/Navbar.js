@@ -1,23 +1,19 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { logoutUser } from "../api/api";
 
-const Navbar = () => {
-  const navigate = useNavigate(); // ✅ define navigate
-const handleLogout = () => {
-  localStorage.removeItem("user");
-  navigate("/login");
-};
-
+export default function Navbar() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+  const logout = async () => { try { await logoutUser(); } finally { localStorage.removeItem("user"); localStorage.removeItem("token"); navigate("/login"); } };
   return (
-    <div style={{ padding: '10px', background: '#eee' }}>
-      <button onClick={() => navigate(-1)}>Back</button>
-
-      <Link to="/dashboard">Dashboard</Link> |{" "}
-      <Link to="/create-plan">Create Weekly Plan</Link>
-      <button onClick={handleLogout}>Logout</button>
-
-    </div>
+    <header className="topbar">
+      <Link className="brand" to="/dashboard"><span className="brand-mark">W</span><span>WeekPulse</span></Link>
+      <nav>
+        <Link className={location.pathname === "/dashboard" ? "active" : ""} to="/dashboard">Overview</Link>
+        <Link className={location.pathname === "/create-plan" ? "active" : ""} to="/create-plan">New plan</Link>
+      </nav>
+      <div className="account"><span className="avatar">{user?.name?.[0]?.toUpperCase()}</span><span className="account-name">{user?.name}</span><button className="ghost small" onClick={logout}>Log out</button></div>
+    </header>
   );
-};
-
-export default Navbar;
+}

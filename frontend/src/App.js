@@ -1,32 +1,30 @@
-
-import React from 'react';
-import {BrowserRouter as Router,Routes,Route} from 'react-router-dom';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import CreateWeeklyPlan from './pages/CreateWeeklyPlan';
-import Subjects from './pages/Subjects';
-import Tasks from './pages/Tasks';
-import Navbar from './components/Navbar';
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import Dashboard from "./pages/Dashboard";
+import CreateWeeklyPlan from "./pages/CreateWeeklyPlan";
+import Subjects from "./pages/Subjects";
+import Tasks from "./pages/Tasks";
+import "./App.css";
 
+const user = () => localStorage.getItem("token") ? JSON.parse(localStorage.getItem("user") || "null") : null;
+const Protected = ({ children }) => user() ? children : <Navigate to="/login" replace />;
+const Shell = ({ children }) => <Protected><Navbar />{children}</Protected>;
 
-function App() {
+export default function App() {
   return (
-    <Router>
-      <Navbar/>
+    <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login/>}/>
-        <Route path="/dashboard" element={<Dashboard/>}/>
-        <Route path="/create-plan" element={<CreateWeeklyPlan/>}/>
-        <Route path="/subjects/:planId" element={<Subjects/>}/>
+        <Route path="/" element={<Navigate to={user() ? "/dashboard" : "/login"} replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/tasks/:subjectId" element={<Tasks />} />
-
-
+        <Route path="/dashboard" element={<Shell><Dashboard /></Shell>} />
+        <Route path="/create-plan" element={<Shell><CreateWeeklyPlan /></Shell>} />
+        <Route path="/subjects/:planId" element={<Shell><Subjects /></Shell>} />
+        <Route path="/tasks/:subjectId" element={<Shell><Tasks /></Shell>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Router>
+    </BrowserRouter>
   );
 }
-
-export default App;

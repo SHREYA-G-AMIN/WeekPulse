@@ -1,77 +1,19 @@
-import React, { useEffect, useState } from "react";
-import { getWeeklyPlans } from "../api/api";
+/* eslint-disable react-hooks/exhaustive-deps */
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { deleteWeeklyPlan, getStreak, getWeeklyPlans } from "../api/api";
 
-const Dashboard = () => {
-  const [plans, setPlans] = useState([]);
-  const navigate = useNavigate();
-
-  const user = JSON.parse(localStorage.getItem("user"));
-
-  useEffect(() => {
-    if (!user) {
-      navigate("/login");
-      return;
-    }
-
-    fetchPlans();
-  }, []);
-
-  const fetchPlans = async () => {
-    try {
-      const res = await getWeeklyPlans(user.userId);
-      setPlans(res.data);
-    } catch (err) {
-      console.error("Error fetching plans", err);
-    }
-  };
-
-  const logout = () => {
-    localStorage.removeItem("user");
-    navigate("/login");
-  };
-
-  return (
-    <div style={{ padding: "20px" }}>
-      
-      <h3>Welcome {user?.name} 👋</h3>
-
-      <button onClick={() => navigate("/create-plan")}>
-       + Create New Weekly Plan
-      </button>
-
-      <button onClick={logout} style={{ marginLeft: "10px" }}>
-        Logout
-      </button>
-
-      <hr />
-      <h3>Your Weekly Plans</h3>
-
-      {plans.length === 0 ? (
-        <p>No weekly plans yet. Create one!</p>
-      ) : (
-        plans.map((plan) => (
-          <div key={plan.planId} style={{border: "1px solid #ccc",
-            borderRadius: "8px",
-            padding: "15px",
-            marginBottom: "10px",
-            cursor: "pointer",
-              }}
-              onClick={() => navigate(`/subjects/${plan.planId}`)}>
-            <h4>
-            {plan.weekStart} → {plan.weekEnd}
-          </h4>
-          <p>Total Hours: {plan.totalHours}</p>
-
-          </div>
-        ))
-      )}
-    </div>
-  );
-};
-
-export default Dashboard;
-
-
-
-
+export default function Dashboard() {
+  const navigate = useNavigate(); const user = JSON.parse(localStorage.getItem("user"));
+  const [plans, setPlans] = useState([]); const [streak, setStreak] = useState({currentStreak:0,longestStreak:0}); const [loading,setLoading]=useState(true);
+  const load = async () => { try { const [p,s] = await Promise.all([getWeeklyPlans(user.userId),getStreak(user.userId)]); setPlans(p.data); setStreak(s.data || {}); } finally { setLoading(false); } };
+  useEffect(() => { load(); }, []);
+  const active = useMemo(() => plans.find(p => { const now = new Date().toISOString().slice(0,10); return p.weekStart <= now && p.weekEnd >= now; }) || plans[0], [plans]);
+  const remove = async (event, id) => { event.stopPropagation(); if (!window.confirm("Delete this weekly plan and all of its tasks?")) return; await deleteWeeklyPlan(id,user.userId); setPlans(items=>items.filter(p=>p.planId!==id)); };
+  const date = value => new Date(`${value}T00:00:00`).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+  return <main className="page"><section className="hero-row"><div><p className="eyebrow">Your study command centre</p><h1>Good {new Date().getHours()<12?"morning":new Date().getHours()<18?"afternoon":"evening"}, {user.name.split(" ")[0]}.</h1><p className="muted">Keep the plan realistic, then keep showing up.</p></div><button className="primary" onClick={()=>navigate("/create-plan")}>＋ Create weekly plan</button></section>
+    <section className="stats-grid"><article className="stat"><span>Active goal</span><strong>{active ? `${active.totalHours}h` : "—"}</strong><small>{active ? `${date(active.weekStart)} – ${date(active.weekEnd)}` : "Create your first plan"}</small></article><article className="stat accent"><span>Current streak</span><strong>{streak.currentStreak || 0} <i>days</i></strong><small>Longest: {streak.longestStreak || 0} days</small></article><article className="stat"><span>Weeks planned</span><strong>{plans.length}</strong><small>One thoughtful week at a time</small></article></section>
+    <section className="section-head"><div><p className="eyebrow">Planning history</p><h2>Your weekly plans</h2></div></section>
+    {loading ? <div className="skeleton-card"/> : plans.length===0 ? <section className="empty"><div className="empty-icon">↗</div><h2>Plan your first focused week</h2><p>Choose your dates and available hours. You can organise subjects and tasks next.</p><button className="primary" onClick={()=>navigate("/create-plan")}>Create my first plan</button></section> : <section className="plan-grid">{plans.map((plan,index)=><article className="plan-card" key={plan.planId} onClick={()=>navigate(`/subjects/${plan.planId}`,{state:{plan}})}><div className="plan-top"><span className={`badge ${index===0?"current":""}`}>{index===0?"Latest plan":"Past plan"}</span><button className="icon-button danger-text" title="Delete plan" onClick={e=>remove(e,plan.planId)}>×</button></div><h3>{date(plan.weekStart)} — {date(plan.weekEnd)}</h3><div className="hours"><strong>{plan.totalHours}</strong><span>hours<br/>planned</span></div><div className="card-link">Open plan <span>→</span></div></article>)}</section>}
+  </main>;
+}

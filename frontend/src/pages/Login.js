@@ -1,58 +1,21 @@
-import React, { useState } from "react";
-import { loginUser } from "../api/api";
-import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { getErrorMessage, loginUser } from "../api/api";
 
-const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+export default function Login() {
   const navigate = useNavigate();
-
-  const handleLogin = async (e) => {
-  e.preventDefault();
-  try {
-    const res = await loginUser(email, password);
-    console.log(res.data);
-
-    // ✅ Save user in localStorage
-    localStorage.setItem("user", JSON.stringify(res.data));
-
-    navigate("/dashboard");
-  } catch (err) {
-    console.error("Login failed", err);
-    alert("Invalid credentials");
-  }
-};
-
-
-  return (
-    <div>
-      <h2>Login</h2>
-
-      <form onSubmit={handleLogin}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        <button type="submit">Login</button>
-        
-    <p>
-      New user? <Link to="/signup">Signup here</Link>
-    </p>
-      </form>
-    </div>
-  );
-};
-
-export default Login;
-
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  if (localStorage.getItem("user")) return <Navigate to="/dashboard" replace />;
+  const submit = async (event) => {
+    event.preventDefault(); setError(""); setLoading(true);
+    try { const { data } = await loginUser(form.email, form.password); localStorage.setItem("user", JSON.stringify(data.user)); localStorage.setItem("token", data.token); navigate("/dashboard"); }
+    catch (err) { setError(getErrorMessage(err)); }
+    finally { setLoading(false); }
+  };
+  return <main className="auth-page">
+    <section className="auth-intro"><div className="brand light"><span className="brand-mark">W</span>WeekPulse</div><div><p className="eyebrow">Plan with intention</p><h1>Turn every week into visible progress.</h1><p>Build focused study plans, break goals into manageable tasks, and keep your momentum alive.</p></div><div className="quote">Small, focused actions. Every day.</div></section>
+    <section className="auth-panel"><form className="auth-card" onSubmit={submit}><p className="eyebrow">Welcome back</p><h2>Continue your momentum</h2><p className="muted">Sign in to see this week's progress.</p>{error && <div className="alert">{error}</div>}<label>Email address<input type="email" required autoComplete="email" value={form.email} onChange={e => setForm({...form, email:e.target.value})} placeholder="you@example.com" /></label><label>Password<input type="password" required autoComplete="current-password" value={form.password} onChange={e => setForm({...form, password:e.target.value})} placeholder="Your password" /></label><button className="primary full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</button><p className="auth-switch">New to WeekPulse? <Link to="/signup">Create an account</Link></p></form></section>
+  </main>;
+}

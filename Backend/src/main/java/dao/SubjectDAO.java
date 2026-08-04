@@ -29,7 +29,9 @@ public class SubjectDAO {
 public List<Subject> getSubjectsByPlanId(int planId) {
     List<Subject> subjects = new ArrayList<>();
 
-    String sql = "SELECT * FROM subjects WHERE plan_id = ?";
+    String sql = "SELECT s.*, COALESCE(SUM(CASE WHEN st.completed = 1 THEN st.estimated_hours ELSE 0 END), 0) completed_hours " +
+            "FROM subjects s LEFT JOIN subtopics st ON st.subject_id = s.subject_id WHERE s.plan_id = ? " +
+            "GROUP BY s.subject_id ORDER BY s.subject_id DESC";
 
     try (Connection conn = DBConnection.getConnection();
          PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -55,7 +57,9 @@ public List<Subject> getSubjectsByPlanId(int planId) {
 }
 public List<Subject> getSubjectsWithProgress(int planId) {
     List<Subject> list = new ArrayList<>();
-    String sql = "SELECT * FROM subjects WHERE plan_id=?";
+    String sql = "SELECT s.*, COALESCE(SUM(CASE WHEN st.completed = 1 THEN st.estimated_hours ELSE 0 END), 0) completed_hours " +
+            "FROM subjects s LEFT JOIN subtopics st ON st.subject_id = s.subject_id WHERE s.plan_id=? " +
+            "GROUP BY s.subject_id ORDER BY s.subject_id DESC";
 
     try (Connection conn = DBConnection.getConnection();
          PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -63,11 +67,9 @@ public List<Subject> getSubjectsWithProgress(int planId) {
         ps.setInt(1, planId);
         ResultSet rs = ps.executeQuery();
 
-        SubtopicDAO subDAO = new SubtopicDAO();
-
         while (rs.next()) {
             int subjectId = rs.getInt("subject_id");
-            int completedHours = subDAO.getCompletedHoursBySubject(subjectId);
+            int completedHours = rs.getInt("completed_hours");
 
             Subject subject = new Subject(
                 subjectId,

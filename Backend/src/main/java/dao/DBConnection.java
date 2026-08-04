@@ -4,7 +4,8 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 
 public class DBConnection {
-    private static final String URL = "jdbc:sqlite:weekpulse.db";
+    private static final String URL = "jdbc:sqlite:" +
+            System.getenv().getOrDefault("DATABASE_PATH", "weekpulse.db");
 
     public static Connection getConnection() {
         try {
@@ -30,6 +31,14 @@ public class DBConnection {
                 "email TEXT NOT NULL UNIQUE," +
                 "password_hash TEXT NOT NULL," +
                 "created_at DATETIME DEFAULT CURRENT_TIMESTAMP" +
+                ");"
+            );
+            stmt.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS sessions (" +
+                "token TEXT PRIMARY KEY," +
+                "user_id INTEGER NOT NULL," +
+                "expires_at DATETIME NOT NULL," +
+                "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE" +
                 ");"
             );
 
@@ -96,6 +105,7 @@ public class DBConnection {
                 "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE" +
                 ");"
             );
+            stmt.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS idx_streaks_user ON streaks(user_id);");
 
             // WEEKLY REVIEW
             stmt.executeUpdate(
@@ -119,4 +129,3 @@ public class DBConnection {
         }
     }
 }
-

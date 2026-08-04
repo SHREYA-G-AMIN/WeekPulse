@@ -36,7 +36,7 @@ public class WeeklyPlanDAO {
     public List<WeeklyPlan> getPlansByUser(int userId) {
 
         List<WeeklyPlan> plans = new ArrayList<>();
-        String sql = "SELECT * FROM weekly_plans WHERE user_id = ?";
+        String sql = "SELECT * FROM weekly_plans WHERE user_id = ? ORDER BY week_start DESC";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -60,5 +60,15 @@ public class WeeklyPlanDAO {
             e.printStackTrace();
         }
         return plans;
+    }
+    public boolean deletePlan(int planId, int userId) {
+        String sql = "DELETE FROM weekly_plans WHERE plan_id = ? AND user_id = ?";
+        try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, planId);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            throw new RuntimeException("Could not delete plan", e);
+        }
     }
 }

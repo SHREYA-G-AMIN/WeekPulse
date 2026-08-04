@@ -40,4 +40,7 @@ public class UserDAO {
         }
         return null;
     }
+    public boolean emailExists(String email) {
+        return getUserByEmail(email) != null;
+    }
 }
