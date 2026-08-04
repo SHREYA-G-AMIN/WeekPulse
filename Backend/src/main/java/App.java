@@ -1,6 +1,7 @@
 import dao.*;
 import io.javalin.Javalin;
 import io.javalin.http.HttpStatus;
+import io.javalin.http.UnauthorizedResponse;
 import model.*;
 import org.mindrot.jbcrypt.BCrypt;
 import service.StreakService;
@@ -37,13 +38,11 @@ public class App {
                     path.equals("/user/login") || path.equals("/user/signup")) return;
             String header = ctx.header("Authorization");
             if (header == null || !header.startsWith("Bearer ")) {
-                ctx.status(HttpStatus.UNAUTHORIZED).json(Map.of("message", "Please sign in to continue."));
-                ctx.skipRemainingHandlers(); return;
+                throw new UnauthorizedResponse("Please sign in to continue.");
             }
             Integer userId = sessions.findUserId(header.substring(7));
             if (userId == null) {
-                ctx.status(HttpStatus.UNAUTHORIZED).json(Map.of("message", "Your session has expired."));
-                ctx.skipRemainingHandlers(); return;
+                throw new UnauthorizedResponse("Your session has expired.");
             }
             ctx.attribute("userId", userId);
             ctx.attribute("sessionToken", header.substring(7));
