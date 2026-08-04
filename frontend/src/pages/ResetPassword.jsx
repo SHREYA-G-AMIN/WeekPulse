@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { getErrorMessage, resetPassword } from "../api/api";
+import { PulseGraphic } from "../components/PulseGraphic";
+
+export default function ResetPassword(){
+  const[params]=useSearchParams();const[password,setPassword]=useState("");const[confirm,setConfirm]=useState("");const[message,setMessage]=useState("");const[error,setError]=useState("");const[loading,setLoading]=useState(false);
+  const submit=async e=>{e.preventDefault();setError("");if(password!==confirm){setError("Passwords do not match.");return;}setLoading(true);try{const{data}=await resetPassword(params.get("token")||"",password);setMessage(data.message);}catch(err){setError(getErrorMessage(err));}finally{setLoading(false);}};
+  return <main className="auth-page"><section className="auth-intro"><div className="brand light"><span className="brand-mark">W</span>WeekPulse</div><div className="auth-message"><p className="eyebrow">Fresh start</p><h1>Reset the key. Keep the <em>rhythm.</em></h1><p>Choose a strong new password, then pick up exactly where you left off.</p></div><PulseGraphic/><div className="quote">One reset. No lost progress.</div></section><section className="auth-panel"><form className="auth-card" onSubmit={submit}><p className="eyebrow">New password</p><h2>Secure your account</h2><p className="muted">Use at least 8 characters.</p>{error&&<div className="alert">{error}</div>}{message?<><div className="success-message">{message}</div><Link className="primary full auth-link-button" to="/login">Return to sign in</Link></>:<><label>New password<input required minLength="8" type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)}/></label><label>Confirm password<input required minLength="8" type="password" autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)}/></label><button className="primary full" disabled={loading}>{loading?"Updating…":"Set new password"}</button></>}</form></section></main>;
+}

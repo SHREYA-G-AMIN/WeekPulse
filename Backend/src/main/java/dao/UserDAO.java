@@ -43,4 +43,9 @@ public class UserDAO {
     public boolean emailExists(String email) {
         return getUserByEmail(email) != null;
     }
+    public boolean updatePassword(int userId, String passwordHash) {
+        try (Connection conn=DBConnection.getConnection(); PreparedStatement stmt=conn.prepareStatement("UPDATE users SET password_hash=? WHERE user_id=?")) {
+            stmt.setString(1,passwordHash); stmt.setInt(2,userId); return stmt.executeUpdate()>0;
+        } catch (Exception e) { throw new RuntimeException("Could not update password",e); }
+    }
 }

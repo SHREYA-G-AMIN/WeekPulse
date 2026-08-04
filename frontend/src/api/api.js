@@ -20,6 +20,8 @@ api.interceptors.response.use(response => response, error => {
 
 export const signupUser = (data) => api.post("/user/signup", data);
 export const loginUser = (email, password) => api.post("/user/login", { email, password });
+export const forgotPassword = email => api.post("/user/forgot-password", { email });
+export const resetPassword = (token,password) => api.post("/user/reset-password", { token,password });
 export const createWeeklyPlan = (plan) => api.post("/weekly-plan", plan);
 export const getWeeklyPlans = (userId) => api.get(`/weekly-plan/${userId}`);
 export const deleteWeeklyPlan = (planId, userId) => api.delete(`/weekly-plan/${planId}`, { params: { userId } });

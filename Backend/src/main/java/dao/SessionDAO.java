@@ -33,4 +33,9 @@ public class SessionDAO {
             ps.setString(1, token); ps.executeUpdate();
         } catch (Exception e) { throw new RuntimeException("Could not end session", e); }
     }
+    public void deleteForUser(int userId) {
+        try (Connection conn=DBConnection.getConnection(); PreparedStatement ps=conn.prepareStatement("DELETE FROM sessions WHERE user_id=?")) {
+            ps.setInt(1,userId); ps.executeUpdate();
+        } catch (Exception e) { throw new RuntimeException("Could not end user sessions",e); }
+    }
 }

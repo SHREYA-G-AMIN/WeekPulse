@@ -5,7 +5,14 @@ import io.javalin.http.UnauthorizedResponse;
 import model.*;
 import org.mindrot.jbcrypt.BCrypt;
 import service.StreakService;
+import service.ResetLinkService;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -22,6 +29,8 @@ public class App {
         SessionDAO sessions = new SessionDAO();
         OwnershipDAO ownership = new OwnershipDAO();
         ReviewDAO reviews = new ReviewDAO();
+        PasswordResetDAO passwordResets = new PasswordResetDAO();
+        ResetLinkService resetLinks = new ResetLinkService();
 
         Javalin app = Javalin.create(config -> config.plugins.enableCors(cors ->
                 cors.add(rule -> rule.allowHost(allowedOrigin))
@@ -36,7 +45,7 @@ public class App {
         app.before(ctx -> {
             String path = ctx.path();
             if (ctx.method().name().equals("OPTIONS") || path.equals("/") || path.equals("/health") ||
-                    path.equals("/user/login") || path.equals("/user/signup")) return;
+                    path.equals("/user/login") || path.equals("/user/signup") || path.equals("/user/forgot-password") || path.equals("/user/reset-password")) return;
             String header = ctx.header("Authorization");
             if (header == null || !header.startsWith("Bearer ")) {
                 throw new UnauthorizedResponse("Please sign in to continue.");
@@ -93,6 +102,17 @@ public class App {
         app.post("/user/logout", ctx -> {
             sessions.delete(ctx.attribute("sessionToken"));
             ctx.status(HttpStatus.NO_CONTENT);
+        });
+        app.post("/user/forgot-password",ctx->{
+            Map<String,String> body=ctx.bodyAsClass(Map.class);String address=clean(body.get("email")).toLowerCase();User user=users.getUserByEmail(address);
+            if(user!=null){String token=newResetToken();passwordResets.create(user.getUserId(),hashToken(token),Instant.now().plus(30,ChronoUnit.MINUTES));String frontend=System.getenv().getOrDefault("FRONTEND_URL","http://localhost:3000");resetLinks.deliver(address,frontend+"/reset-password?token="+token);}
+            ctx.json(Map.of("message","If that email is registered, a reset link is on its way."));
+        });
+        app.post("/user/reset-password",ctx->{
+            Map<String,String> body=ctx.bodyAsClass(Map.class);String token=body.getOrDefault("token","");String password=body.getOrDefault("password","");
+            if(token.isBlank()||password.length()<8){ctx.status(HttpStatus.BAD_REQUEST).json(Map.of("message","Use a valid reset link and an 8-character password."));return;}
+            Integer userId=passwordResets.consume(hashToken(token));if(userId==null){ctx.status(HttpStatus.BAD_REQUEST).json(Map.of("message","This reset link is invalid or has expired."));return;}
+            users.updatePassword(userId,BCrypt.hashpw(password,BCrypt.gensalt(12)));sessions.deleteForUser(userId);ctx.json(Map.of("message","Password updated. You can now sign in."));
         });
 
         app.post("/weekly-plan", ctx -> {
@@ -197,4 +217,6 @@ public class App {
     private static int authUser(io.javalin.http.Context ctx) {
         return ctx.attribute("userId");
     }
+    private static String newResetToken(){byte[] bytes=new byte[32];new SecureRandom().nextBytes(bytes);return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);}
+    private static String hashToken(String token){try{byte[] bytes=MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));return Base64.getEncoder().encodeToString(bytes);}catch(Exception e){throw new RuntimeException(e);}}
 }

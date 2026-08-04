@@ -41,6 +41,15 @@ public class DBConnection {
                 "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE" +
                 ");"
             );
+            stmt.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS password_reset_tokens (" +
+                "token_hash TEXT PRIMARY KEY," +
+                "user_id INTEGER NOT NULL," +
+                "expires_at INTEGER NOT NULL," +
+                "used BOOLEAN DEFAULT 0," +
+                "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE" +
+                ");"
+            );
 
             // WEEKLY PLANS
             stmt.executeUpdate(
