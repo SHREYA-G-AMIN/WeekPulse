@@ -21,6 +21,7 @@ public class App {
         StreakDAO streaks = new StreakDAO();
         SessionDAO sessions = new SessionDAO();
         OwnershipDAO ownership = new OwnershipDAO();
+        ReviewDAO reviews = new ReviewDAO();
 
         Javalin app = Javalin.create(config -> config.plugins.enableCors(cors ->
                 cors.add(rule -> rule.allowHost(allowedOrigin))
@@ -186,6 +187,8 @@ public class App {
             if (date == null || date.isBlank()) date = java.time.LocalDate.now().toString();
             ctx.json(subtopics.getTodayForUser(authUser(ctx), date));
         });
+        app.get("/weekly-review/{planId}",ctx->{int id=ctx.pathParamAsClass("planId",Integer.class).get();if(!ownership.plan(id,authUser(ctx))){ctx.status(HttpStatus.NOT_FOUND);return;}ctx.json(reviews.get(id));});
+        app.put("/weekly-review/{planId}",ctx->{int id=ctx.pathParamAsClass("planId",Integer.class).get();if(!ownership.plan(id,authUser(ctx))){ctx.status(HttpStatus.NOT_FOUND);return;}Map<String,String> body=ctx.bodyAsClass(Map.class);String reflection=clean(body.get("reflection"));if(reflection.length()>2000){ctx.status(HttpStatus.BAD_REQUEST).json(Map.of("message","Reflection must be under 2,000 characters."));return;}reviews.saveReflection(id,reflection);ctx.json(reviews.get(id));});
     }
 
     private static String clean(String value) {
