@@ -6,6 +6,7 @@ import model.*;
 import org.mindrot.jbcrypt.BCrypt;
 import service.StreakService;
 import service.ResetLinkService;
+import service.DemoDataService;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -31,6 +32,7 @@ public class App {
         ReviewDAO reviews = new ReviewDAO();
         PasswordResetDAO passwordResets = new PasswordResetDAO();
         ResetLinkService resetLinks = new ResetLinkService();
+        new DemoDataService().seedIfConfigured();
 
         Javalin app = Javalin.create(config -> config.plugins.enableCors(cors ->
                 cors.add(rule -> rule.allowHost(allowedOrigin))

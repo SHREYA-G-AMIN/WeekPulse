@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: weekpulse-api
+    runtime: docker
+    rootDir: Backend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_PATH
+        value: /var/data/weekpulse.db
+      - key: FRONTEND_URL
+        sync: false
+      - key: DEMO_NAME
+        value: WeekPulse Demo
+      - key: DEMO_EMAIL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
+    disk:
+      name: weekpulse-data
+      mountPath: /var/data
+      sizeGB: 1
+
+  - type: web
+    name: weekpulse
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./build
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: REACT_APP_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
