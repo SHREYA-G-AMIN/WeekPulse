@@ -144,20 +144,20 @@ The application runs at `http://localhost:3000`.
 
 ### Backend
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `PORT` | No | `7070` | API port |
-| `FRONTEND_URL` | No | `http://localhost:3000` | Allowed frontend origin and reset-link base URL |
-| `DATABASE_PATH` | No | `weekpulse.db` | SQLite database path |
-| `DEMO_NAME` | No | `WeekPulse Demo` | Optional seeded account name |
-| `DEMO_EMAIL` | No | - | Optional seeded account email |
-| `DEMO_PASSWORD` | No | - | Optional demo password; minimum 8 characters |
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `7070` | API port |
+| `FRONTEND_URL` | `http://localhost:3000` | Allowed frontend origin and reset-link base URL |
+| `DATABASE_PATH` | `weekpulse.db` | SQLite database path |
+| `DEMO_NAME` | `WeekPulse Demo` | Optional seeded account name |
+| `DEMO_EMAIL` | Not set | Optional seeded account email |
+| `DEMO_PASSWORD` | Not set | Optional demo password; minimum 8 characters |
 
 ### Frontend
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `REACT_APP_API_URL` | Yes in production | Public backend URL |
+| Variable | Description |
+| --- | --- |
+| `REACT_APP_API_URL` | Public backend URL; configure it for production deployments |
 
 Demo data is created only when both `DEMO_EMAIL` and `DEMO_PASSWORD` are configured and the email does not already exist.
 
