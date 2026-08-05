@@ -16,6 +16,9 @@ public class WeeklyPlan {
     private LocalDate weekEnd;
 
     private int totalHours;
+    private int completedHours;
+    private int totalTasks;
+    private int completedTasks;
 
     public WeeklyPlan() {} // ✅ very important for Jackson
 
@@ -49,4 +52,13 @@ public class WeeklyPlan {
 
     public int getTotalHours() { return totalHours; }
     public void setTotalHours(int totalHours) { this.totalHours = totalHours; }
+
+    public int getCompletedHours() { return completedHours; }
+    public void setCompletedHours(int completedHours) { this.completedHours = completedHours; }
+
+    public int getTotalTasks() { return totalTasks; }
+    public void setTotalTasks(int totalTasks) { this.totalTasks = totalTasks; }
+
+    public int getCompletedTasks() { return completedTasks; }
+    public void setCompletedTasks(int completedTasks) { this.completedTasks = completedTasks; }
 }

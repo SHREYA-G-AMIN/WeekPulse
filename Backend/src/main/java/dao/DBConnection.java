@@ -4,7 +4,8 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 
 public class DBConnection {
-    private static final String URL = "jdbc:sqlite:weekpulse.db";
+    private static final String URL = "jdbc:sqlite:" +
+            System.getenv().getOrDefault("DATABASE_PATH", "weekpulse.db");
 
     public static Connection getConnection() {
         try {
@@ -30,6 +31,23 @@ public class DBConnection {
                 "email TEXT NOT NULL UNIQUE," +
                 "password_hash TEXT NOT NULL," +
                 "created_at DATETIME DEFAULT CURRENT_TIMESTAMP" +
+                ");"
+            );
+            stmt.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS sessions (" +
+                "token TEXT PRIMARY KEY," +
+                "user_id INTEGER NOT NULL," +
+                "expires_at DATETIME NOT NULL," +
+                "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE" +
+                ");"
+            );
+            stmt.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS password_reset_tokens (" +
+                "token_hash TEXT PRIMARY KEY," +
+                "user_id INTEGER NOT NULL," +
+                "expires_at INTEGER NOT NULL," +
+                "used BOOLEAN DEFAULT 0," +
+                "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE" +
                 ");"
             );
 
@@ -64,10 +82,13 @@ public class DBConnection {
     "subject_id INTEGER NOT NULL," +
     "name TEXT NOT NULL," +
     "estimated_hours INTEGER NOT NULL," +
+    "due_date DATE," +
     "completed BOOLEAN DEFAULT 0," +
     "FOREIGN KEY (subject_id) REFERENCES subjects(subject_id) ON DELETE CASCADE" +
     ");"
 );
+            try { stmt.executeUpdate("ALTER TABLE subtopics ADD COLUMN due_date DATE"); }
+            catch (Exception ignored) { /* Existing databases already have the column. */ }
 
 
             // TASKS
@@ -96,6 +117,7 @@ public class DBConnection {
                 "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE" +
                 ");"
             );
+            stmt.executeUpdate("CREATE UNIQUE INDEX IF NOT EXISTS idx_streaks_user ON streaks(user_id);");
 
             // WEEKLY REVIEW
             stmt.executeUpdate(
@@ -119,4 +141,3 @@ public class DBConnection {
         }
     }
 }
-

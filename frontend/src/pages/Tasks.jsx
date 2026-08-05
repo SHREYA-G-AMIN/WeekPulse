@@ -1,130 +1,20 @@
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { getSubtopicsBySubjectId, addSubtopic,deleteSubtopic,completeSubtopic,updateTaskStatus } from "../api/api";
+/* eslint-disable react-hooks/exhaustive-deps */
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { addSubtopic, deleteSubtopic, editSubtopic, getErrorMessage, getSubtopics, updateSubtopic } from "../api/api";
 
-const Tasks = () => {
-  const { subjectId } = useParams();
-  const [subtopics, setSubtopics] = useState([]);
-  const [name, setName] = useState("");
-  const [estimatedHours, setEstimatedHours] = useState("");
-const [tasks, setTasks] = useState([]);
-
-  useEffect(() => {
-    if (subjectId) {
-      fetchSubtopics();
-    }
-  }, [subjectId]);
-
-  const fetchSubtopics = async () => {
-    try {
-      const res = await getSubtopicsBySubjectId(subjectId);
-      setSubtopics(res.data);
-    } catch (err) {
-      console.error("Error fetching subtopics", err);
-    }
-  };
-  const handleCheckbox = async (taskId, completed) => {
-    try {
-      await updateTaskStatus(taskId, completed);
-      fetchSubtopics(); // refresh list
-    } catch (err) {
-      console.error("Error updating task", err);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-  e.preventDefault();
-
-  console.log("subjectId:", subjectId);
-  console.log("name:", name);
-  console.log("estimatedHours:", estimatedHours);
-
-  await addSubtopic(subjectId, name, estimatedHours);
-
-  setName("");
-  setEstimatedHours("");
-  fetchSubtopics();
-};
- const toggleComplete = async (id, completed) => {
-  try{
-    await completeSubtopic(id, !completed);
-    fetchSubtopics();
-  }catch(err){
-    console.error("Error updating task",err);
-  }
-  };
-
-const handleDelete = async (id) => {
-  if (!window.confirm("Delete this task?")) return;
-
-  try {
-    await deleteSubtopic(id);
-    fetchSubtopics();
-  } catch (err) {
-    console.error("Delete failed", err);
-  }
-};
-
-
-  return (
-    <div style={{ padding: "20px" }}>
-      <h2>Tasks</h2>
-
-      <form onSubmit={handleSubmit}>
-        <input
-          placeholder="Task name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-
-        <input
-          type="number"
-          placeholder="Estimated hours"
-          value={estimatedHours}
-          onChange={(e) => setEstimatedHours(e.target.value)}
-          required
-        />
-
-        <button>Add Task</button>
-      </form>
-
-      <hr />
-{subtopics.length === 0 && <p>No tasks yet</p>}
- {subtopics.map((task) => (
-        <div key={task.subtopicId} style={{ marginBottom: "10px" }}>
-          <input
-            type="checkbox"
-            checked={task.completed}
-            onChange={() => toggleComplete(task.subtopicId, task.completed)}
-          />
-
-          <span style={{ marginLeft: "8px",
-            textDecoration: task.completed ? "line-through" : "none"
-           }}>
-            {task.name} ({task.estimatedHours} hrs)
-          </span>
-
-          <button
-            onClick={() => handleDelete(task.subtopicId)}
-            style={{
-              marginLeft: "10px",
-              background: "red",
-              color: "white",
-              border: "none",
-              cursor: "pointer",
-            }}
-          >
-            Delete
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-
-};
-
-export default Tasks;
-
-
-
+export default function Tasks() {
+  const { subjectId } = useParams(); const { state } = useLocation(); const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem("user")); const today = new Date().toISOString().slice(0,10);
+  const [tasks,setTasks]=useState([]); const [form,setForm]=useState({name:"",estimatedHours:"",dueDate:today});
+  const [error,setError]=useState(""); const [loading,setLoading]=useState(true); const [editing,setEditing]=useState(null);
+  const load=async()=>{try{setTasks((await getSubtopics(subjectId)).data);}catch(e){setError(getErrorMessage(e));}finally{setLoading(false);}};
+  useEffect(()=>{load();},[subjectId]);
+  const add=async e=>{e.preventDefault();try{await addSubtopic({subjectId:Number(subjectId),name:form.name,estimatedHours:Number(form.estimatedHours),dueDate:form.dueDate,completed:false});setForm({...form,name:"",estimatedHours:""});load();}catch(err){setError(getErrorMessage(err));}};
+  const toggle=async task=>{const next=!task.completed;setTasks(list=>list.map(t=>t.subtopicId===task.subtopicId?{...t,completed:next}:t));try{await updateSubtopic(task.subtopicId,next,user.userId);}catch(err){setTasks(list=>list.map(t=>t.subtopicId===task.subtopicId?task:t));setError(getErrorMessage(err));}};
+  const remove=async id=>{if(!window.confirm("Delete this task?"))return;await deleteSubtopic(id);setTasks(list=>list.filter(t=>t.subtopicId!==id));};
+  const saveEdit=async e=>{e.preventDefault();try{await editSubtopic(editing.id,{name:editing.name,estimatedHours:Number(editing.estimatedHours),dueDate:editing.dueDate});setEditing(null);load();}catch(err){setError(getErrorMessage(err));}};
+  const done=tasks.filter(t=>t.completed); const pending=tasks.filter(t=>!t.completed); const hours=tasks.reduce((sum,t)=>sum+t.estimatedHours,0); const doneHours=done.reduce((sum,t)=>sum+t.estimatedHours,0); const percent=hours?Math.round(doneHours/hours*100):0;
+  const taskRow=(task,complete)=>editing?.id===task.subtopicId?<form className="task-row task-edit" key={task.subtopicId} onSubmit={saveEdit}><input required aria-label="Task name" value={editing.name} onChange={e=>setEditing({...editing,name:e.target.value})}/><input required className="hours-field" aria-label="Estimated hours" type="number" min="1" value={editing.estimatedHours} onChange={e=>setEditing({...editing,estimatedHours:e.target.value})}/><input required aria-label="Due date" type="date" value={editing.dueDate||today} onChange={e=>setEditing({...editing,dueDate:e.target.value})}/><button className="text-button" type="submit">Save</button><button className="text-button" type="button" onClick={()=>setEditing(null)}>Cancel</button></form>:<article className="task-row" key={task.subtopicId}><button className={`check ${complete?"checked":""}`} aria-label="Toggle task" onClick={()=>toggle(task)}>{complete?"✓":""}</button><div><h3>{task.name}</h3><p>{task.estimatedHours} {task.estimatedHours===1?"hour":"hours"}{task.dueDate?` · ${task.dueDate}`:""}</p></div><button className="text-button push" onClick={()=>setEditing({id:task.subtopicId,name:task.name,estimatedHours:task.estimatedHours,dueDate:task.dueDate||today})}>Edit</button><button className="icon-button danger-text" aria-label="Delete task" onClick={()=>remove(task.subtopicId)}>×</button></article>;
+  return <main className="page narrow-wide"><button className="back-link" onClick={()=>navigate(-1)}>← Back to subjects</button><section className="hero-row compact"><div><p className="eyebrow">Subject workspace</p><h1>{state?.subject?.name||"Tasks"}</h1><p className="muted">{done.length} of {tasks.length} tasks completed · {doneHours} of {hours} hours</p></div><div className="ring" style={{"--progress":`${percent*3.6}deg`}}><span>{percent}%</span></div></section>{error&&<div className="alert">{error}</div>}<section className="task-layout"><div><form className="quick-add dated" onSubmit={add}><input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Add a clear, achievable task…"/><input className="hours-field" required type="number" min="1" value={form.estimatedHours} onChange={e=>setForm({...form,estimatedHours:e.target.value})} placeholder="Hours"/><input aria-label="Due date" type="date" required value={form.dueDate} onChange={e=>setForm({...form,dueDate:e.target.value})}/><button className="primary">Add task</button></form><div className="section-head"><div><p className="eyebrow">Up next</p><h2>Open tasks <span className="count">{pending.length}</span></h2></div></div>{loading?<div className="skeleton-card"/>:pending.length===0?<div className="empty compact-empty"><div className="empty-icon">✓</div><h3>{tasks.length?"Everything is complete":"No tasks yet"}</h3><p>{tasks.length?"Nice work. Your momentum is showing.":"Break this subject into small, finishable steps."}</p></div>:<div className="task-list">{pending.map(task=>taskRow(task,false))}</div>}{done.length>0&&<><div className="section-head completed-head"><div><p className="eyebrow">Finished</p><h2>Completed <span className="count">{done.length}</span></h2></div></div><div className="task-list done-list">{done.map(task=>taskRow(task,true))}</div></>}</div><aside className="side-card insight"><p className="eyebrow">Workload pulse</p><h2>{pending.length===0?"All clear":`${pending.length} tasks remain`}</h2><div className="big-progress"><span style={{width:`${percent}%`}}/></div><div className="insight-row"><span>Completed</span><strong>{doneHours}h</strong></div><div className="insight-row"><span>Remaining</span><strong>{hours-doneHours}h</strong></div><p className="tip">Tip: Tasks that fit into one focused session are easier to start and finish.</p></aside></section></main>;
+}

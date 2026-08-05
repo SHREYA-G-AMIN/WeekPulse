@@ -1,103 +1,45 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:7070";
-
 export const api = axios.create({
-  baseURL: BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: process.env.REACT_APP_API_URL || "http://localhost:7070",
+  headers: { "Content-Type": "application/json" },
+  timeout: 10000,
+});
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+api.interceptors.response.use(response => response, error => {
+  if (error.response?.status === 401 && localStorage.getItem("token")) {
+    localStorage.removeItem("user"); localStorage.removeItem("token");
+    window.location.assign("/login");
+  }
+  return Promise.reject(error);
 });
 
+export const signupUser = (data) => api.post("/user/signup", data);
+export const loginUser = (email, password) => api.post("/user/login", { email, password });
+export const forgotPassword = email => api.post("/user/forgot-password", { email });
+export const resetPassword = (token,password) => api.post("/user/reset-password", { token,password });
+export const createWeeklyPlan = (plan) => api.post("/weekly-plan", plan);
+export const getWeeklyPlans = (userId) => api.get(`/weekly-plan/${userId}`);
+export const deleteWeeklyPlan = (planId, userId) => api.delete(`/weekly-plan/${planId}`, { params: { userId } });
+export const updateWeeklyPlan = (planId, plan) => api.put(`/weekly-plan/${planId}`, plan);
+export const addSubject = (subject) => api.post("/subjects", subject);
+export const getSubjects = (planId) => api.get(`/subjects/${planId}`);
+export const deleteSubject = (subjectId) => api.delete(`/subjects/${subjectId}`);
+export const updateSubject = (subjectId, subject) => api.put(`/subjects/${subjectId}`, subject);
+export const getSubtopics = (subjectId) => api.get(`/subtopics/${subjectId}`);
+export const addSubtopic = (task) => api.post("/subtopics", task);
+export const updateSubtopic = (id, completed, userId) => api.put(`/subtopics/${id}`, { completed }, { params: { userId } });
+export const editSubtopic = (id, task) => api.put(`/subtopics/${id}`, task);
+export const deleteSubtopic = (id) => api.delete(`/subtopics/${id}`);
+export const getStreak = (userId) => api.get(`/streak/${userId}`);
+export const getTodayTasks = (date) => api.get("/today", { params: { date } });
+export const getWeeklyReview = (planId) => api.get(`/weekly-review/${planId}`);
+export const saveWeeklyReflection = (planId, reflection) => api.put(`/weekly-review/${planId}`, { reflection });
+export const logoutUser = () => api.post("/user/logout");
 
-// ================= USER APIs =================
-
-// Signup
-export const signupUser = (userData) => {
-  return api.post("/user/signup", userData);
-};
-
-// Login
-export const loginUser = (email, password) => {
-  return api.post("/user/login", {
-    email: email,
-    passwordHash: password,
-  });
-};
-
-
-// ================= WEEKLY PLAN APIs =================
-
-// Create weekly plan
-export const createWeeklyPlan = (plan) => {
-  return api.post("/weekly-plan", plan);
-};
-
-// Get weekly plans by userId
-export const getWeeklyPlans = (userId) => {
-  return api.get(`/weekly-plan/${userId}`);
-};
-
-
-// ================= SUBJECT APIs =================
-
-// Add subject
-export const addSubject = (subject) => {
-  return api.post("/subject", subject);
-};
-
-// Get subjects by planId
-export const getSubjectsByPlanId = (planId) => {
-  return api.get(`/subject/${planId}`);
-};
-export const getSubjectsWithProgress = (planId) =>
-  axios.get(`http://localhost:7070/subjects/progress/${planId}`);
-export const deleteSubject = (subjectId) =>
-  api.delete(`${BASE_URL}/subjects/${subjectId}`);
-export const updateSubjectHours = (subjectId, totalHours) =>
-  axios.put(`${BASE_URL}/subjects/${subjectId}?totalHours=${totalHours}`);
-
-
-
-// ================= SUBTOPIC APIs =================
-
-// Add subtopic
-export const getSubtopicsBySubjectId = (subjectId) =>
-  axios.get(`${BASE_URL}/subtopic/${subjectId}`);
-
-export const addSubtopic = (subjectId, name, estimatedHours) =>
-  axios.post(`${BASE_URL}/subtopic`, {
-    subjectId: parseInt(subjectId),
-    name: name,
-    estimatedHours: parseInt(estimatedHours),
-    completed: false
-  });
-
-export const completeSubtopic = (id, completed) => {
- return axios.put(`http://localhost:7070/subtopic/${id}?completed=${completed}`);
-};
-
-
-// ================= TASK APIs (optional later) =================
-
-export const completeTask = (taskId, userId) => {
-  return api.put(`/task/complete/${taskId}?userId=${userId}`);
-};
-export const updateTaskStatus = (taskId, completed) => {
-  return axios.put(`http://localhost:7070/tasks/${taskId}`, null, {
-    params: { completed }
-  });
-};
-
-
-// ================= STREAK APIs (optional later) =================
-
-export const updateStreak = (userId) => {
-  return api.post(`/streak/${userId}`);
-};
-
-
-export const deleteSubtopic = (subtopicId) =>
-  api.delete(`${BASE_URL}/subtopic/${subtopicId}`);
-
-
+export const getErrorMessage = (error) =>
+  error?.response?.data?.message || (error?.code === "ECONNABORTED" ? "The server took too long to respond." : "Unable to connect to WeekPulse.");
