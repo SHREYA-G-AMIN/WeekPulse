@@ -224,15 +224,6 @@ In Render, create a **Blueprint**, connect the repository, and configure:
 
 SQLite persistence requires a paid Render web-service plan. For horizontal scaling, migrate the database to PostgreSQL and run the API without a local persistent disk.
 
-## 🗺 Roadmap
-
-- [ ] Connect an approved transactional email provider
-- [ ] Add authentication and DAO integration tests
-- [ ] Add rate limiting for login and password-reset routes
-- [ ] Move session storage to secure HttpOnly cookies
-- [ ] Migrate from SQLite to PostgreSQL for multi-instance deployment
-- [ ] Add trend charts across multiple weekly reviews
-
 ## 👩‍💻 Author
 
 Built by **[Shreya G Amin](https://github.com/SHREYA-G-AMIN)**.
