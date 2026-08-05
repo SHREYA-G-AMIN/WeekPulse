@@ -96,12 +96,6 @@ SQLite persistence requires a paid Render web-service plan because free service 
 | `GET/PUT` | `/weekly-review/{planId}` | Read metrics and save reflection |
 | `GET` | `/streak/{userId}` | Read streak statistics |
 
-## Before a larger production launch
-
-- Move from SQLite to PostgreSQL for multi-instance scaling
-- Connect an approved transactional email provider to `ResetLinkService`
-- Add rate limiting for authentication and password-reset endpoints
-
 ## Author
 
 Built by [Shreya G Amin](https://github.com/SHREYA-G-AMIN).
