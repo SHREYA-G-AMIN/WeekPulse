@@ -2,110 +2,103 @@
 
 # WeekPulse
 
-### Plan the week. Focus today. Review what moved.
+### Plan the week. Focus today. Review your progress.
 
-A secure full-stack study planner that turns weekly goals into focused subjects, dated tasks, measurable progress, and useful reflections.
+A full-stack study planner that helps students turn weekly goals into focused tasks, track progress, and build consistent study habits.
 
 [![CI](https://github.com/SHREYA-G-AMIN/WeekPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/SHREYA-G-AMIN/WeekPulse/actions/workflows/ci.yml)
-![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=0B1723)
+![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
 ![Javalin](https://img.shields.io/badge/Javalin-5-5C2D91)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
-![License](https://img.shields.io/badge/license-not%20specified-lightgrey)
+![Maven](https://img.shields.io/badge/Maven-C71A36?logo=apachemaven&logoColor=white)
 
-[Features](#-features) · [Architecture](#-architecture) · [Run locally](#-run-locally) · [API](#-api-overview) · [Deploy](#-deployment)
+[About](#about) · [Features](#features) · [Tech Stack](#tech-stack) · [How It Works](#how-it-works) · [Run Locally](#run-locally)
 
 </div>
 
 ---
 
-## Overview
+## About
 
-WeekPulse helps students answer three questions without turning productivity into another complicated system:
+WeekPulse is a weekly study-planning application built to make large study goals easier to manage.
 
-1. **What can I realistically complete this week?**
-2. **What should I focus on today?**
-3. **How much progress did I actually make?**
+Instead of keeping one long to-do list, students can create a weekly study plan, divide their available time between subjects, break each subject into smaller dated tasks, and track their progress as the week moves forward.
 
-Users create a weekly hour goal, distribute that capacity across subjects, break subjects into dated tasks, and track completed work through a focused dashboard. At the end of the week, WeekPulse summarizes the outcome and provides space for reflection.
+WeekPulse is centered around three simple questions:
 
-## ✨ Features
+- **What can I realistically complete this week?**
+- **What should I focus on today?**
+- **How much progress did I actually make?**
 
-| Area | What WeekPulse provides |
-| --- | --- |
-| **Weekly planning** | Date-range planning, total study-hour targets, and daily capacity guidance |
-| **Subject workspace** | Hour allocation, progress tracking, editing, and cascading deletion |
-| **Task management** | Dated tasks with estimates, completion, editing, and deletion |
-| **Today view** | A distraction-free list of tasks scheduled for a selected day |
-| **Progress dashboard** | Completed hours, completion percentage, and task-level progress |
-| **Study streaks** | Current and longest streak based on completed work |
-| **Weekly review** | Planned vs. completed hours, task totals, best-performing subject, and reflections |
-| **Authentication** | BCrypt password hashing and expiring server-managed sessions |
-| **Account recovery** | Random, expiring, single-use password-reset tokens stored only as hashes |
-| **Demo mode** | Optional idempotent seed account with realistic sample plans and tasks |
+At the end of the week, students can review their completed hours and tasks and write a short reflection about what worked and what they want to improve.
 
-The interface is responsive, keyboard-friendly, and includes purposeful animation with reduced-motion support.
+## Features
 
-## 🧭 User journey
+- **Weekly planning** - Create a weekly plan with a date range and total study-hour goal.
+- **Subject planning** - Divide available study time between different subjects.
+- **Task management** - Create, edit, complete, and delete tasks with estimated hours and due dates.
+- **Today's Focus** - See only the tasks scheduled for a selected day.
+- **Progress tracking** - Track completed hours, tasks, and overall weekly progress.
+- **Study streaks** - View current and longest study streaks.
+- **Weekly review** - Compare planned and completed work and save a reflection for the week.
+- **Plan editing** - Update weekly plans, subjects, and tasks whenever priorities change.
+- **Responsive interface** - Works across desktop and smaller screens with purposeful animations and reduced-motion support.
+
+## Tech Stack
+
+**Frontend**
+
+- React 19
+- React Router
+- Axios
+- CSS
+
+**Backend**
+
+- Java 17
+- Javalin 5
+- JDBC
+- Maven
+
+**Database**
+
+- SQLite
+
+**Security**
+
+- BCrypt password hashing
+- Expiring server-side sessions
+- SHA-256 password-reset token storage
+
+## How It Works
 
 ```mermaid
 flowchart LR
-    A[Create account] --> B[Plan the week]
+    A[Create account] --> B[Create weekly plan]
     B --> C[Add subjects]
-    C --> D[Schedule tasks]
-    D --> E[Focus today]
+    C --> D[Create dated tasks]
+    D --> E[Focus on today]
     E --> F[Track progress]
     F --> G[Review the week]
 ```
 
-## 🏗 Architecture
+1. Create an account and sign in.
+2. Choose the week and set the total number of hours available for studying.
+3. Add subjects and allocate study hours to them.
+4. Break subjects into smaller tasks and give each task a due date.
+5. Use **Today's Focus** to see what needs attention now.
+6. Complete tasks and watch weekly progress and study streaks update.
+7. Open the **Weekly Review** to reflect on the week and plan the next one better.
 
-```mermaid
-flowchart TD
-    UI[React interface] --> API[Axios API client]
-    API --> AUTH[Javalin routes + auth middleware]
-    AUTH --> DAO[DAO and service layer]
-    DAO --> DB[(SQLite database)]
-```
-
-- **Frontend:** renders workflows, manages form state, provides optimistic feedback, and attaches the session token to protected requests.
-- **Backend:** validates requests, authenticates sessions, enforces resource ownership, applies business rules, and returns JSON.
-- **Persistence:** DAO classes use JDBC and parameterized SQL to keep database operations separate from HTTP routes.
-
-## 🧰 Tech stack
-
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React 19, React Router, Axios, CSS |
-| Backend | Java 17, Javalin 5, JDBC |
-| Database | SQLite |
-| Security | BCrypt, opaque server sessions, SHA-256 reset-token storage |
-| Build | npm, Maven Shade |
-| Delivery | GitHub Actions, Docker, Render Blueprint |
-
-## 🗃 Data model
-
-```mermaid
-erDiagram
-    USERS ||--o{ SESSIONS : owns
-    USERS ||--o{ WEEKLY_PLANS : creates
-    USERS ||--o{ STREAKS : tracks
-    USERS ||--o{ PASSWORD_RESET_TOKENS : requests
-    WEEKLY_PLANS ||--o{ SUBJECTS : contains
-    WEEKLY_PLANS ||--o| WEEKLY_REVIEW : produces
-    SUBJECTS ||--o{ SUBTOPICS : contains
-```
-
-Foreign keys use cascade deletion, while backend ownership checks prevent users from accessing another user's plans, subjects, or tasks by changing a URL identifier.
-
-## 🚀 Run locally
+## Run Locally
 
 ### Prerequisites
 
-- Java 17+
-- Maven 3.9+
-- Node.js 20+
-- npm 10+
+- Java 17 or later
+- Maven 3.9 or later
+- Node.js 20 or later
+- npm
 
 ### 1. Clone the repository
 
@@ -118,110 +111,40 @@ cd WeekPulse
 
 ```bash
 cd Backend
-cp .env.example .env
 mvn clean package
 java -jar target/weekpulse.jar
 ```
 
-The API runs at `http://localhost:7070`.
-
-> Java does not automatically load `.env` files. Export the values in your shell or configure them through your IDE when you need to override the defaults.
+The backend runs at `http://localhost:7070`.
 
 ### 3. Start the frontend
 
-Open another terminal:
+Open another terminal from the project root:
 
 ```bash
 cd frontend
-cp .env.example .env
 npm install
 npm start
 ```
 
-The application runs at `http://localhost:3000`.
+The application opens at `http://localhost:3000`.
 
-## ⚙️ Environment variables
+The local frontend automatically connects to the backend at `http://localhost:7070`, so no additional configuration is required for the default local setup.
 
-### Backend
+## Security Highlights
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PORT` | `7070` | API port |
-| `FRONTEND_URL` | `http://localhost:3000` | Allowed frontend origin and reset-link base URL |
-| `DATABASE_PATH` | `weekpulse.db` | SQLite database path |
-| `DEMO_NAME` | `WeekPulse Demo` | Optional seeded account name |
-| `DEMO_EMAIL` | Not set | Optional seeded account email |
-| `DEMO_PASSWORD` | Not set | Optional demo password; minimum 8 characters |
+- Passwords are salted and hashed using **BCrypt** before being stored.
+- Login creates an expiring server-side session instead of storing passwords in the browser.
+- Protected backend routes verify the signed-in user before returning data.
+- Ownership checks prevent one user from accessing another user's plans, subjects, or tasks.
+- Password-reset tokens are random, expire after 30 minutes, and can only be used once.
+- Only a SHA-256 hash of each reset token is stored in the database.
+- Existing sessions are invalidated after a successful password reset.
 
-### Frontend
+---
 
-| Variable | Description |
-| --- | --- |
-| `REACT_APP_API_URL` | Public backend URL; configure it for production deployments |
+<div align="center">
 
-Demo data is created only when both `DEMO_EMAIL` and `DEMO_PASSWORD` are configured and the email does not already exist.
+**Plan with intention. Build momentum. Make every week count.**
 
-## 🔌 API overview
-
-All endpoints except health checks and authentication require an `Authorization: Bearer <token>` header.
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/health` | Service health check |
-| `POST` | `/user/signup` | Create an account |
-| `POST` | `/user/login` | Sign in and create a session |
-| `POST` | `/user/logout` | End the current session |
-| `POST` | `/user/forgot-password` | Request a password-reset link |
-| `POST` | `/user/reset-password` | Set a new password using a reset token |
-| `GET/POST/PUT/DELETE` | `/weekly-plan` | Manage weekly plans |
-| `GET/POST/PUT/DELETE` | `/subjects` | Manage plan subjects |
-| `GET/POST/PUT/DELETE` | `/subtopics` | Manage dated tasks |
-| `GET` | `/today` | Fetch tasks for a selected date |
-| `GET/PUT` | `/weekly-review/{planId}` | Read metrics and save a reflection |
-| `GET` | `/streak/{userId}` | Fetch current and longest streaks |
-
-## 🔐 Security
-
-- Passwords are salted and hashed with **BCrypt**.
-- Protected routes derive the user identity from an expiring server-side session.
-- Nested ownership checks secure plans, subjects, and tasks.
-- Reset tokens contain 256 bits of randomness and expire after 30 minutes.
-- Only the SHA-256 reset-token hash is stored in the database.
-- Reset tokens are single-use, and successful recovery invalidates existing sessions.
-- Password-reset requests do not reveal whether an email is registered.
-
-> The current reset-link adapter writes recovery URLs to backend logs for local and demo environments. Connect `ResetLinkService` to an explicitly approved transactional email provider before a public production launch.
-
-## 🧪 Quality checks
-
-GitHub Actions runs on pushes and pull requests:
-
-```bash
-# Frontend
-npm ci
-npm test -- --watchAll=false
-npm run build
-
-# Backend
-mvn --batch-mode clean package
-```
-
-## ☁️ Deployment
-
-The included [`render.yaml`](./render.yaml) defines:
-
-- a Docker-based Java API;
-- a persistent 1 GB disk for SQLite;
-- a React static site with SPA rewrites;
-- health checks and CI-gated deployments; and
-- optional demo-account configuration.
-
-In Render, create a **Blueprint**, connect the repository, and configure:
-
-- `FRONTEND_URL` with the deployed frontend URL;
-- `REACT_APP_API_URL` with the deployed API URL; and
-- optional `DEMO_EMAIL` and `DEMO_PASSWORD` values.
-
-## Author
-
-If you found WeekPulse useful, consider giving the repository a ⭐.
+</div>
