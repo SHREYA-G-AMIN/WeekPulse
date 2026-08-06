@@ -222,10 +222,6 @@ In Render, create a **Blueprint**, connect the repository, and configure:
 - `REACT_APP_API_URL` with the deployed API URL; and
 - optional `DEMO_EMAIL` and `DEMO_PASSWORD` values.
 
-SQLite persistence requires a paid Render web-service plan. For horizontal scaling, migrate the database to PostgreSQL and run the API without a local persistent disk.
-
-## 👩‍💻 Author
-
-Built by **[Shreya G Amin](https://github.com/SHREYA-G-AMIN)**.
+## Author
 
 If you found WeekPulse useful, consider giving the repository a ⭐.
